@@ -37,5 +37,5 @@ export default { async fetch(req, env) { const u = new URL(req.url); if (!u.path
     if (u.pathname === '/api/renouveler') { const c = code(); await env.DB.prepare("UPDATE cfg SET v = ? WHERE k = 'code'").bind(await empreinte(c)).run(); return rep({ code: c }); }
     if (u.pathname === '/api/lecture') return rep(await lirePhoto(env, q.image));
     if (u.pathname === '/api/photo') return photo(String(q.url || '').slice(0, 2000));
-    if (u.pathname === '/api/recette') return rep(await recette(String(q.url || '').slice(0, 2000))); if (u.pathname === '/api/synchro') return rep(await synchro(env, q)); return rep({ erreur: 'inconnu' }, 404);
+    if (u.pathname === '/api/recette') return rep(await recette(String(q.url || '').slice(0, 2000))); if (u.pathname === '/api/synchro') return rep({ ...await synchro(env, q), ...(env.RAPPEL ? { rappel: String(env.RAPPEL) } : {}) }); return rep({ erreur: 'inconnu' }, 404);
   } catch (e) { console.error(e); return rep({ erreur: 'serveur' }, 500); } } };
