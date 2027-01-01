@@ -52,7 +52,8 @@ function fusion(b, m, t) { // base, le mien, l'autre : mes changements s'ajouten
   if (o(m) && o(t)) { const B = o(b) ? b : {}, r = {}; for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) { const v = fusion(B[k], m[k], t[k]); if (v !== undefined) r[k] = v; } return r; }
   if (Array.isArray(m) && Array.isArray(t) && [...m, ...t].every(x => x?.id)) { const i = L => Object.fromEntries((L || []).map(x => [x.id, x])), r = fusion(i(b), i(m), i(t)); return Object.values(r); } return m; }
 /* ---------- Adresse d'un magasin Leclerc Drive ---------- */
-function magLeclerc(s) { // adresse de la boutique sous toutes ses formes, ou numéro à 6 chiffres
-  let t = String(s).trim(); for (let i = 0; i < 2; i++) try { t = decodeURIComponent(t); } catch { break; } if (!/^\d{6}$/.test(t) && !/leclerc(?:drive|chezmoi)\.fr/i.test(t)) return '';
-  const m = t.match(/magasins?[-\/](\d{6})(-[a-z0-9-]*[a-z0-9])?/i) || t.match(/\b(?:mag|magasin|pl|idpl|sNoPL|noPointLivraison|noPR)\w*=(\d{6})/i) || t.match(/^(\d{6})$/) || t.match(/(?:^|\D)(\d{6})-\1(?:\D|$)/); if (!m) return '';
-  const h = t.match(/\bfd\d+-courses\.leclercdrive\.fr/i)?.[0].toLowerCase() || 'fd1-courses.leclercdrive.fr'; return `https://${h}/magasin-${m[1]}${m[2] || '-' + m[1]}`; } // sans numéro de serveur, Leclerc redirige vers le bon
+function magLeclerc(s) { // adresse d'une recherche faite dans le magasin -> modèle où {q} est remplacé par l'article ; sinon la boutique avec son serveur
+  const u = (String(s).match(/(?:https?:\/\/)?[\w.-]*leclerc(?:drive|chezmoi)\.fr\/[^\s<>"]*/i) || [''])[0].replace(/^(?:https?:\/\/)?/i, 'https://'); if (!/^https:\/\/(?:[a-z0-9-]+\.)*leclerc(?:drive|chezmoi)\.fr\//i.test(u)) return '';
+  const r = u.match(/^(.*?[?&#][^=&?#]*(?:recherche|search|texte)[^=&?#]*=)([^&#]+)(.*)$/i); if (r) return r[1] + '{q}' + r[3].replace(/[?&](?:page|numPage|tri)=[^&#]*/gi, '');
+  const b = u.match(/^https:\/\/fd\d+-courses\.leclercdrive\.fr\/magasin-\d{6}-[^\/?#]+/i); return b ? b[0].replace(/\.aspx$/i, '') + '/recherche.aspx?TexteRecherche={q}' : ''; }
+const rechLeclerc = (m, n) => m.replace('{q}', () => encodeURIComponent(n));
