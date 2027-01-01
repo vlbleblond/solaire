@@ -164,7 +164,10 @@ function parseGrid(lines, kva) {
 
 /* ---------- Heures creuses saisonnières ---------- */
 // hc = { debut, saisons: [{ du: 'MM-JJ', au: 'MM-JJ', w: '94-424,844-994' }] } ; w en minutes depuis minuit
-const saison = (hc, iso) => { const d = iso.slice(5); return hc.saisons.find(s => s.du <= s.au ? s.du <= d && d <= s.au : d >= s.du || d <= s.au) || null; };
+// hc.suite = changements d'horaires suivants, chacun avec sa date : l'historique garde ses anciennes heures
+const versions = hc => !hc ? [] : [hc, ...(hc.suite || [])].sort((a, b) => a.debut < b.debut ? -1 : 1);
+const regime = (hc, iso) => { const V = versions(hc); return V.filter(v => v.debut <= iso).pop() || V[0]; };
+const saison = (hc, iso) => { const d = iso.slice(5); return regime(hc, iso).saisons.find(s => s.du <= s.au ? s.du <= d && d <= s.au : d >= s.du || d <= s.au) || null; };
 // à partir de la date du changement, chaque période de prix est découpée par saison ; une saisie à la main garde ses plages
 // un mois sans grille publiée, entre deux grilles aux prix identiques, garde ce prix ; si les prix diffèrent, le mois reste sans prix
 function combler(factures) {
@@ -180,8 +183,8 @@ function horaires(factures, hc) {
   return factures.map(f => f.manuel ? f : { ...f, segs: f.segs.flatMap(s => {
     if (s.to < hc.debut) return [s];
     const out = []; if (s.from < hc.debut) out.push({ ...s, to: addDays(hc.debut, -1) });
-    for (let a = s.from > hc.debut ? s.from : hc.debut, n = 0; a <= s.to && n < 60; n++) {
-      const x = saison(hc, a), y = +a.slice(0, 4), b = x ? `${x.au < a.slice(5) ? y + 1 : y}-${x.au}` : s.to, e = b < s.to ? b : s.to;
+    for (let a = s.from > hc.debut ? s.from : hc.debut, n = 0; a <= s.to && n < 400; n++) {
+      const x = saison(hc, a), y = +a.slice(0, 4), b = x ? `${x.au < a.slice(5) ? y + 1 : y}-${x.au}` : s.to, pr = versions(hc).find(v => v.debut > a), c = pr && addDays(pr.debut, -1) < b ? addDays(pr.debut, -1) : b, e = c < s.to ? c : s.to;
       out.push({ ...s, from: a, to: e, w: x ? x.w : s.w }); a = addDays(e, 1);
     }
     return out; }) });
@@ -263,7 +266,7 @@ function compute({ mesures, jours, factures, prov, hc }) {
 const CAP = 5000, PAS = 960, VIE = 15, FIN = .6, USURE = .005; // IQ Battery 5P : 5 kWh, 3,84 kW ; garantie 60 % de capacité à 15 ans ; panneaux -0,5 %/an
 // cout = { pan, bat } ; fiables = mois retenus dans le total ; hausse = évolution annuelle du prix
 function annee({ mesures, res, fiables, hc }) {
-  const t = res.tarif; if (!t || !res.batDebut) return null;
+  const t = res.tarif; if (!t || !res.batDebut) return null; hc = versions(hc).pop() || hc;
   // la projection parle de l'avenir : elle prend les heures creuses à venir, saison par saison
   const tarif = sh => sh.map(s => s * t.HC + (1 - s) * t.HP), prixDe = k => { const s = hc && saison(hc, `${k}-15`); return tarif(s ? hcShare(segW(s)) : t.share); }, ok = fiables.filter(k => mesures[k]), avec = ok.filter(k => `${k}-01` >= res.batDebut), sans = ok.filter(k => `${k}-01` < res.batDebut);
   if (avec.length < 3) return null;
@@ -295,6 +298,6 @@ function seuil({ an, dernier, acquis, cout, hausse, debutPan, debutBat, usure = 
   }
   return out;
 }
-const api = { annee, seuil, saison, horaires,  K, parseEnphase, parseInvoice, isGrid, parseGrid, ttc, pack, unpack, merge, compute, windows, winText, segW, addDays, daysIn, num, TVA };
+const api = { annee, seuil, saison, versions, regime, horaires,  K, parseEnphase, parseInvoice, isGrid, parseGrid, ttc, pack, unpack, merge, compute, windows, winText, segW, addDays, daysIn, num, TVA };
 if (typeof module !== 'undefined') module.exports = api; else root.Moteur = api;
 })(typeof window !== 'undefined' ? window : globalThis);

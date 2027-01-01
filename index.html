@@ -68,7 +68,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <style>
 #ch{display:block;height:270px;width:100%}#ch text{fill:var(--mut);font:13px Inter,sans-serif}#ch .v{fill:var(--ink);font-weight:500}#tip{min-height:24px}
 </style>
-<section data-v="solaire"><div class="w"><h2 id="chT">Mois par mois</h2><div class="leg" id="leg"></div><div><svg id="ch" role="img" aria-label="Graphique mensuel, détaillé dans « Tous les mois »"></svg></div><div id="tip" class="sm mut" aria-live="polite"></div></div></section>
+<section data-v="solaire"><div class="w"><h2 id="chT">Mois par mois</h2><p style="margin:0 0 8px"><button class="q" id="cv" type="button" hidden></button></p><div class="leg" id="leg"></div><div><svg id="ch" role="img" aria-label="Graphique mensuel, détaillé dans « Tous les mois »"></svg></div><div id="tip" class="sm mut" aria-live="polite"></div></div></section>
 <section id="don" data-v="solaire" hidden><div class="w"><h2 id="dT"></h2><p class="mut" id="dS"></p><ul class="don" id="dL"></ul><p class="sm mut" id="dP">Pâle : le même mois de l’année d’avant.</p></div></section>
 <style>.don{list-style:none;padding:0;margin:16px 0 12px;max-width:640px}.don li{display:grid;grid-template-columns:5.2em minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:5px 0;margin:0}.don i{display:block;height:11px;border-radius:3px;background:var(--sol);min-width:2px}.don i+i{height:5px;margin-top:2px;opacity:.35}.don b{text-align:right;font-variant-numeric:tabular-nums}</style>
 <style>
@@ -100,10 +100,11 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <p class="sm mut">C’est une projection, pas une mesure ; elle n’entre dans aucun total. Hypothèses : mêmes habitudes et même météo que l’année type, heures creuses saisonnières dès qu’elles sont connues, panneaux perdant 0,5 % par an, batterie tombant à 60 % de sa capacité en 15 ans (plancher de la garantie Enphase), aucune réparation ni remplacement. L’usure de la batterie est volontairement pessimiste ; la dernière ligne montre le cas inverse.</p>
 <p class="sm mut">Garantie batterie : 15 ans ou 6 000 cycles, au premier atteint. Panneaux : 25 ans, durée de la garantie Enphase des micro-onduleurs IQ8 ; celle des modules dépend de leur marque et reste à vérifier sur votre notice.</p></div></details>
 <details id="vDet" hidden><summary>Voitures, mois par mois</summary><div><div class="scroll"><table id="vD"></table></div>
+<h3 style="margin-top:20px">Mes voitures</h3><ul id="aL" class="sm"></ul><form id="fa"><div class="f"><label>Badge utilisé<select id="a1"></select></label><label>Nom de la voiture<input id="a2" maxlength="30" required></label><label>À partir du (vide : depuis le début)<input id="a3" type="date"></label></div><button>Enregistrer</button> <span id="ae" class="sm" aria-live="polite"></span></form>
 <form id="fk"><h3 style="margin-top:20px">Kilométrage de la C3</h3><div class="f"><label>Kilomètres au compteur<input id="k1" inputmode="numeric" required></label><label>Relevé le<input id="k2" type="date" required></label><label>Recharges extérieures (€)<input id="k3" inputmode="decimal" placeholder="inconnu"></label></div><button>Enregistrer</button> <span id="ke" class="sm" aria-live="polite"></span></form>
 <p class="sm mut" style="margin-top:16px">Recharges à la maison seulement, TTC et hors abonnement. L’heure de chaque recharge est retrouvée dans la courbe Enphase au quart d’heure : elle est déduite, pas inscrite par la borne. La voiture est comptée comme dernière servie, donc son coût est plutôt surestimé. Le solaire et la batterie comptent 0 €. Sans relevé Enphase, le coût va de « tout en heures creuses » à « tout en heures pleines ». Une recharge sans badge est comptée pour la E-308. Ces montants n’entrent pas dans le gain solaire.</p></div></details>
 <details><summary>Factures et prix</summary><div><p class="sm mut">Quand le rapport Enphase couvre toute une facture, ses kWh importés sont comparés à ceux du compteur Linky.</p><div class="scroll"><table id="tf"></table></div><p id="ng" class="sm mut"></p>
-<form id="fh" hidden><div class="f"><label>Nouvelles heures creuses depuis le<input id="h1" type="date" required></label></div><button>Confirmer la date</button> <span id="he" class="sm" aria-live="polite"></span></form>
+<form id="fh" hidden><h3 style="margin-top:18px">Mes heures creuses</h3><p class="sm mut">Si Enedis les change encore, mettez la nouvelle date et les nouvelles plages : tous les calculs suivent, sans toucher au passé.</p><div class="f"><label>À partir du<input id="h1" type="date" required></label><label>Hiver (novembre à mars)<input id="h2" required></label><label>Été (avril à octobre)<input id="h3" required></label></div><button>Enregistrer</button> <span id="he" class="sm" aria-live="polite"></span></form>
 <p style="margin-top:16px"><button class="q" id="bm" type="button">Saisir une période de prix à la main</button></p>
 <form id="fm" hidden><div class="f"><label>Du<input id="m1" type="date" required></label><label>Au<input id="m2" type="date" required></label><label>Prix HP HT (€/kWh)<input id="m3" inputmode="decimal" required></label><label>Prix HC HT (€/kWh)<input id="m4" inputmode="decimal" required></label><label>Accise / CSPE HT (€/kWh)<input id="m5" inputmode="decimal" required></label><label>Plages heures creuses<input id="m6" placeholder="23h24-7h24" required></label><label>kWh HP facturés<input id="m7" inputmode="numeric"></label><label>kWh HC facturés<input id="m8" inputmode="numeric"></label></div><button>Enregistrer</button> <span id="me" class="bad sm"></span></form></div></details>
 <details><summary>Investissement</summary><div><div class="scroll"><table id="inv"></table></div>
@@ -132,7 +133,7 @@ body:not([data-t=accueil])>section{padding-top:calc(26px + env(safe-area-inset-t
 <a href="#voitures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v-5l2.500-5.500h11L20 12v5zM4 12h16M6 17v2M18 17v2M7.500 14.500h1M15.500 14.500h1"/></svg>Voitures</a>
 <a href="#documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>Ajouter</a>
 <a href="#details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Détail</a></nav>
-<script src="autonome.js?v=8"></script><script src="moteur.js?v=8"></script><script src="voitures.js?v=8"></script>
+<script src="autonome.js?v=9"></script><script src="moteur.js?v=9"></script><script src="voitures.js?v=9"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('form input,form select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c}})})</script>
 <script>{
 const M = Moteur, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -141,9 +142,12 @@ const eur = (v, d = 0) => v == null ? '–' : nf(Math.abs(v) < .5 * 10 ** -d ? 0
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const MOISL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const HC_DEF = { debut: '2027-01-20', confirme: false, saisons: [{ du: '11-01', au: '03-31', w: '94-424,844-994' }, { du: '04-01', au: '10-31', w: '4-304,904-1084' }] }, HC_AVANT = { w: '1404-444', from: '' };
+const autos = () => { const L = (S.autos || []).map(a => ({ ...a })); for (const [b, n] of [['e308', 'E-308'], ['c3', 'C3']]) if (!L.some(a => a.b === b && !a.de)) L.push({ b, n, de: '' });
+  for (const s of Object.values(S.recharges).flat()) if (!L.some(a => a.b === s.v)) L.push({ b: s.v, n: s.n || s.v.replace(/^b-/, ''), de: '' });
+  const T = ['var(--bat)', '#b8740a', '#7a4fb5', '#2b7fa8']; let t = 0; return L.sort((a, b) => (a.de || '') < (b.de || '') ? -1 : 1).map(a => ({ ...a, id: a.b + (a.de ? '@' + a.de : ''), c: !a.de && a.b === 'e308' ? 'var(--p308)' : !a.de && a.b === 'c3' ? 'var(--c3)' : T[t++ % 4], i: a.b === 'c3' ? 'car2' : 'car' })); };
 const mois = k => MOIS[+k.slice(5) - 1] + '\u00a0' + k.slice(0, 4), jour = s => s ? s.split('-').reverse().join('/') : '–', ic = (n, c) => `<svg class="ic" aria-hidden="true"${c ? ` style="color:${c}"` : ''}><use href="#i-${n}"/></svg>`;
 const COLS = ['mesures', 'jours', 'factures', 'invest', 'recharges', 'voitures', 'reglages', 'rappels'], RAW = {};
-const S = { mesures: {}, jours: {}, factures: [], invest: [], recharges: {}, km: null, hc: null, rap: {} }, got = {}; let db = null, F = [], R = null, sel = null, PJ = null, dernier = null, VM = null;
+const S = { mesures: {}, jours: {}, factures: [], invest: [], recharges: {}, km: null, autos: null, hc: null, rap: {} }, got = {}; let db = null, F = [], R = null, sel = null, PJ = null, dernier = null, VM = null;
 try { $('prov').checked = localStorage.getItem('prov') === '1'; } catch {}
 
 function draw() {
@@ -162,7 +166,8 @@ function draw() {
   Q.push(V ? ['car', four(V.bas, V.haut), `de recharge des voitures en ${V.an}`, 'var(--p308)'] : ['car', '–', 'export de la borne à déposer', 'var(--p308)']);
   Q.push(['doc', pct != null ? nf(pct * 100, 1) + '\u00a0%' : '–', pct != null ? 'de l’investissement remboursé' : 'investissement à renseigner']);
   $('figs').innerHTML = Q.map(([i, a, b, c]) => `<div>${ic(i, c)}<div><div class="big">${esc(a)}</div><span>${esc(b)}</span></div></div>`).join('');
-  course(sur, cout); dernier = () => course(sur, cout); chart(); dons(); table(cout); invoices(); missing(cout); frais(); creuses(); rappels(); direct(); window.AUTONOME?.total?.(sur.length ? [Math.round(G), R.first.slice(0, 7), sur[sur.length - 1].key, (S.hc || HC_DEF).debut].join(';') : null);
+  course(sur, cout); dernier = () => course(sur, cout); chart(); dons(); table(cout); invoices(); missing(cout); frais(); creuses(); rappels(); direct(); window.AUTONOME?.total?.(sur.length ? [Math.round(G), R.first.slice(0, 7), sur[sur.length - 1].key, M.versions(S.hc || HC_DEF)[0].debut].join(';') : null);
+  { const H = S.hc || HC_DEF, t = R.tarif, sg = x => M.segW({ w: x }); window.AUTONOME?.horaires?.({ v: 1, avant: sg(HC_AVANT.w), versions: M.versions(H).map(v => ({ debut: v.debut, hiver: sg(v.saisons.find(s => s.du > s.au)?.w || v.saisons[0].w), ete: sg(v.saisons.find(s => s.du <= s.au)?.w || v.saisons[0].w) })), rapport: t ? Math.round(t.HC / t.HP * 1000) / 1000 : .747 }); }
 }
 const estBat = i => /batterie/i.test(i.quoi);
 function projection(sur, cout) {
@@ -193,9 +198,11 @@ function course(sur, cout) {
   sec.hidden = false;
 }
 function chart() {
-  const ms = R ? R.months.slice(-12) : [], svg = $('ch'), E = ms.some(m => m.gain != null), n = ms.length;
-  $('chT').textContent = E ? 'Ce que vous gagnez chaque mois' : 'Production mois par mois';
-  $('leg').innerHTML = (E ? [['--sol', 'Panneaux'], ['--bat', 'Batterie']] : [['--sol', 'kWh produits']]).map(([c, t]) => `<span><b style="background:var(${c})"></b>${t}</span>`).join('') + (ms.some(m => m.gain != null && !fiable(m)) ? '<span>Barres pâles : hors total (provisoire ou relevés incohérents)</span>' : '');
+  const tous = R ? R.months : [], ans = [...new Set(tous.map(m => m.key.slice(0, 4)))], A = parAn && ans.length > 1, som = (L, k) => { const x = L.map(m => m[k]).filter(v => v != null); return x.length ? x.reduce((a, b) => a + b, 0) : null; };
+  $('cv').hidden = ans.length < 2; $('cv').textContent = A ? 'Voir par mois' : 'Voir par année';
+  const ms = A ? ans.map(y => { const L = tous.filter(m => m.key.startsWith(y)), B = L.filter(fiable); return { key: y + '-01', an: y, nb: B.length, ok: B.length > 0, P: som(L, 'P'), E: som(L, 'E'), gain: som(B, 'gain'), sol: som(B, 'sol') || 0, bat: som(B, 'bat') || 0, hc: som(B, 'hc') || 0 }; }) : tous.slice(-12), fiable_ = m => m.an ? m.ok : fiable(m), svg = $('ch'), E = ms.some(m => m.gain != null), n = ms.length;
+  $('chT').textContent = E ? `Ce que vous gagnez chaque ${A ? 'année' : 'mois'}` : `Production ${A ? 'par année' : 'mois par mois'}`;
+  $('leg').innerHTML = (E ? [['--sol', 'Panneaux'], ['--bat', 'Batterie']] : [['--sol', 'kWh produits']]).map(([c, t]) => `<span><b style="background:var(${c})"></b>${t}</span>`).join('') + (ms.some(m => m.gain != null && !fiable_(m)) ? '<span>Barres pâles : hors total (provisoire ou relevés incohérents)</span>' : '');
   const box = svg.parentElement.clientWidth, W = box, H = 270, fin = W / 12 < 42, top = 30, bot = 46; svg.style.width = W + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   if (!n) { svg.innerHTML = `<text x="0" y="60">Le graphique apparaîtra avec votre premier rapport Enphase.</text>`; return; }
   const parts = m => E ? (m.gain == null ? [] : [[m.sol, '--sol'], [m.bat, '--bat']]) : [[m.P || 0, '--sol']];
@@ -203,13 +210,14 @@ function chart() {
   const hi = Math.max(...ms.map(up), 1), lo = Math.min(...ms.map(dn), 0), y = v => top + (hi - v) / (hi - lo) * (H - top - bot), s = W / n, bw = Math.min(58, s * .7);
   svg.innerHTML = ms.map((m, i) => {
     const x = s * i + (s - bw) / 2, cx = s * (i + .5); let a = 0, b = 0;
-    const r = parts(m).map(([v, c]) => { const y1 = v >= 0 ? y(a + v) : y(b), h = Math.abs(y(0) - y(v)); v >= 0 ? a += v : b += v; return `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" fill="var(${c})" opacity="${E && !fiable(m) ? .35 : 1}"/>`; }).join('');
+    const r = parts(m).map(([v, c]) => { const y1 = v >= 0 ? y(a + v) : y(b), h = Math.abs(y(0) - y(v)); v >= 0 ? a += v : b += v; return `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" fill="var(${c})" opacity="${E && !fiable_(m) ? .35 : 1}"/>`; }).join('');
     const lab = E ? (m.gain == null ? '?' : nf(m.gain)) : nf(m.P);
-    return `<g data-k="${m.key}" style="cursor:pointer"><rect x="${s * i}" y="0" width="${s}" height="${H}" fill="${sel === m.key ? 'var(--mist)' : 'transparent'}"/>${r}<text class="v" x="${cx}" y="${y(a) - 7}" text-anchor="middle">${lab}</text><text x="${cx}" y="${H - 26}" text-anchor="middle">${fin ? 'JFMAMJJASOND'[+m.key.slice(5) - 1] : MOIS[+m.key.slice(5) - 1]}</text>${i === 0 || m.key.endsWith('-01') ? `<text x="${cx}" y="${H - 8}" text-anchor="middle">${m.key.slice(0, 4)}</text>` : ''}</g>`;
+    return `<g data-k="${m.key}" style="cursor:pointer"><rect x="${s * i}" y="0" width="${s}" height="${H}" fill="${sel === m.key ? 'var(--mist)' : 'transparent'}"/>${r}<text class="v" x="${cx}" y="${y(a) - 7}" text-anchor="middle">${lab}</text><text x="${cx}" y="${H - 26}" text-anchor="middle">${m.an || (fin ? 'JFMAMJJASOND'[+m.key.slice(5) - 1] : MOIS[+m.key.slice(5) - 1])}</text>${m.an ? '' : i === 0 || m.key.endsWith('-01') ? `<text x="${cx}" y="${H - 8}" text-anchor="middle">${m.key.slice(0, 4)}</text>` : ''}</g>`;
   }).join('') + `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
   const m = ms.find(m => m.key === sel);
-  $('tip').textContent = m ? `${mois(m.key)} : ${nf(m.P)} kWh produits${m.E != null ? `, ${nf(m.E)} donnés` : ''}` + (m.gain != null ? `, gain ${eur(m.gain, 2)} (panneaux ${eur(m.sol, 2)}, batterie ${eur(m.bat, 2)}, dont charge de nuit ${eur(m.hc, 2)})` : `, ${etat(m)[0].toLowerCase()}`) : (E ? 'En euros, 12 derniers mois. ' : 'En kWh. ') + 'Touchez un mois pour son détail.';
+  $('tip').textContent = m ? `${m.an ? `${m.an} (${m.nb} mois comptés)` : mois(m.key)} : ${nf(m.P)} kWh produits${m.E != null ? `, ${nf(m.E)} donnés` : ''}` + (m.gain != null ? `, gain ${eur(m.gain, 2)} (panneaux ${eur(m.sol, 2)}, batterie ${eur(m.bat, 2)}, dont charge de nuit ${eur(m.hc, 2)})` : m.an ? '' : `, ${etat(m)[0].toLowerCase()}`) : (E ? A ? 'En euros, par année. ' : 'En euros, 12 derniers mois. ' : 'En kWh. ') + `Touchez ${A ? 'une année' : 'un mois'} pour son détail.`;
 }
+let parAn = false; $('cv').addEventListener('click', () => { parAn = !parAn; sel = null; chart(); });
 $('ch').addEventListener('click', e => { const g = e.target.closest('g'); if (g) { sel = sel === g.dataset.k ? null : g.dataset.k; chart(); } });
 const faux = m => m.bilan != null && Math.abs(m.bilan) > .03 || m.ecartP != null && Math.abs(m.ecartP) > .02;
 const fiable = m => m.gain != null && !m.prov && !faux(m);
@@ -251,18 +259,23 @@ function invoices() {
 /* ---------- Voitures ---------- */
 const Z = { kwh: 0, hc: 0, hp: 0, sol: 0, bas: 0, haut: 0, n: 0, borne: 0, sp: 0 }, plus = L => L.reduce((a, c) => { for (const k in a) a[k] += +(c && c[k]) || 0; return a; }, { ...Z });
 function voitures() {
-  const ses = Object.values(S.recharges).flat(); VM = null; $('voit').hidden = $('vDet').hidden = !ses.length; if (!ses.length) return null;
-  const calc = L => Voitures.calcule({ sessions: L, mesures: S.mesures, factures: F, M }), D = VM = calc(ses), ks = Object.keys(D).sort(), an = ks[ks.length - 1].slice(0, 4), A = ks.filter(k => k.startsWith(an)), de = v => plus(A.map(k => D[k][v])), e = de('e308'), c = de('c3'), t = plus([e, c]), tout = k => plus([D[k].e308, D[k].c3]);
+  const AU = autos(), ses = Object.values(S.recharges).flat().map(s => ({ ...s, b: s.v, v: (AU.filter(a => a.b === s.v && (a.de || '') <= s.d).pop() || AU.find(a => a.b === s.v)).id })); VM = null; $('voit').hidden = $('vDet').hidden = !ses.length; if (!ses.length) return null;
+  const cle = JSON.stringify([ses, F, Object.keys(S.mesures).map(k => [k, S.mesures[k].C?.reduce((a, v) => a + (v || 0), 0), S.mesures[k].I?.reduce((a, v) => a + (v || 0), 0)])]); if (voitures.cle !== cle) { voitures.cle = cle; voitures.D = Voitures.calcule({ sessions: ses, mesures: S.mesures, factures: F, M }); voitures.K = {}; }
+  const D = VM = voitures.D, ks = Object.keys(D).sort(), an = ks[ks.length - 1].slice(0, 4), A = ks.filter(k => k.startsWith(an)), de = v => plus(A.map(k => D[k][v])), tout = k => plus(Object.values(D[k])), t = plus(A.map(tout)), der = ks.slice(-12), vues = AU.filter(a => de(a.id).n);
   $('vT').textContent = `${four(t.bas, t.haut)} pour recharger les voitures en ${an}`;
-  $('vS').textContent = `À la maison seulement : ${nf(t.kwh)} kWh, dont ${nf(t.hc / t.kwh * 100)} % en heures creuses et ${nf(t.sol / t.kwh * 100)} % de solaire ou de batterie.`;
-  const K = S.km; let cent = ''; if (K && K.km > 0) { const x = plus(Object.values(calc(ses.filter(s => s.v === 'c3' && s.d <= K.date))).map(m => m.c3)), p = (x.bas + (K.ext || 0)) / K.km * 100;
+  $('vS').textContent = `À la maison seulement : ${nf(t.kwh)} kWh, dont ${nf(t.kwh ? t.hc / t.kwh * 100 : 0)} % en heures creuses et ${nf(t.kwh ? t.sol / t.kwh * 100 : 0)} % de solaire ou de batterie.`;
+  const K = S.km; let cent = ''; if (K && K.km > 0) { const kc = JSON.stringify(K); voitures.K[kc] ??= plus(Object.values(Voitures.calcule({ sessions: ses.filter(s => s.v === 'c3' && s.d <= K.date), mesures: S.mesures, factures: F, M })).map(m => m.c3)); const x = voitures.K[kc], p = (x.bas + (K.ext || 0)) / K.km * 100;
     if (x.n && !x.sp) cent = `<span style="margin-top:6px"><strong>${K.env ? 'Environ ' : ''}${eur(p, 2)} aux 100 km</strong>${K.ext == null ? `, sans ${K.next ? `les ${esc(K.next)} recharges extérieures` : 'les recharges extérieures'}` : ''}</span>`; }
-  const carte = (n, i, col, x, sup) => `<div class="car">${ic(i, col)}<h3>${n}</h3><div class="big">${four(x.bas, x.haut)}</div><span>${nf(x.kwh)} kWh, ${x.n} recharges</span>${sup}</div>`, der = ks.slice(-12), max = Math.max(...der.map(k => tout(k).haut), 1);
-  $('vC').innerHTML = carte('E-308', 'car', 'var(--p308)', e, '<span style="margin-top:6px">Charge aussi beaucoup à l’extérieur, non compté ici</span>') + carte('C3', 'car2', 'var(--c3)', c, cent) + `<div><div class="cols">${der.map(k => { const x = plus([D[k].e308]), y = plus([D[k].c3]), h = v => v / max * 120; return `<div title="${mois(k)}">${nf(x.haut + y.haut)}<i style="height:${h(y.haut)}px;background:var(--c3)"></i><i style="height:${h(x.haut)}px;background:var(--p308)"></i><small>${'JFMAMJJASOND'[+k.slice(5) - 1]}</small></div>`; }).join('')}</div><div class="sm mut" style="margin-top:6px">En euros par mois, ${mois(der[0])} à ${mois(der[der.length - 1])}</div></div>`;
-  const o = (v, d = 1) => v > .005 ? nf(v, d) : '–', px = x => !x.n ? '–' : x.sp > .05 ? 'prix manquant' : four(x.bas, x.haut, 2);
-  $('vD').innerHTML = '<thead><tr><th class="name">Mois</th><th>E-308 kWh</th><th>E-308 €</th><th>C3 kWh</th><th>C3 €</th><th>Réseau HC kWh</th><th>Réseau HP kWh</th><th>Solaire ou batterie</th><th>Sans relevé Enphase</th><th>Total</th></tr></thead><tbody>' + ks.slice().reverse().map(k => { const x = plus([D[k].e308]), y = plus([D[k].c3]), s = tout(k); return `<tr><td class="name">${mois(k)}</td><td>${o(x.kwh)}</td><td>${px(x)}</td><td>${o(y.kwh)}</td><td>${px(y)}</td><td>${o(s.hc)}</td><td>${o(s.hp)}</td><td>${o(s.sol)}</td><td>${o(s.borne)}</td><td><b>${px(s)}</b></td></tr>`; }).join('') + '</tbody>';
+  const carte = a => { const x = de(a.id); return `<div class="car">${ic(a.i, a.c)}<h3>${esc(a.n)}</h3><div class="big">${four(x.bas, x.haut)}</div><span>${nf(x.kwh)} kWh, ${x.n} recharges</span>${a.id === 'e308' ? '<span style="margin-top:6px">Charge aussi beaucoup à l’extérieur, non compté ici</span>' : a.id === 'c3' ? cent : ''}</div>`; }, max = Math.max(...der.map(k => tout(k).haut), 1);
+  $('vC').innerHTML = vues.map(carte).join('') + `<div><div class="cols">${der.map(k => `<div title="${mois(k)}">${nf(tout(k).haut)}${AU.slice().reverse().filter(a => D[k][a.id]).map(a => `<i style="height:${D[k][a.id].haut / max * 120}px;background:${a.c}"></i>`).join('')}<small>${'JFMAMJJASOND'[+k.slice(5) - 1]}</small></div>`).join('')}</div><div class="sm mut" style="margin-top:6px">En euros par mois, ${mois(der[0])} à ${mois(der[der.length - 1])}</div></div>`;
+  const o = (v, d = 1) => v > .005 ? nf(v, d) : '–', px = x => !x.n ? '–' : x.sp > .05 ? 'prix manquant' : four(x.bas, x.haut, 2), us = AU.filter(a => ks.some(k => D[k][a.id]));
+  $('vD').innerHTML = `<thead><tr><th class="name">Mois</th>${us.map(a => `<th>${esc(a.n)} kWh</th><th>${esc(a.n)} €</th>`).join('')}<th>Réseau HC kWh</th><th>Réseau HP kWh</th><th>Solaire ou batterie</th><th>Sans relevé Enphase</th><th>Total</th></tr></thead><tbody>` + ks.slice().reverse().map(k => { const s = tout(k); return `<tr><td class="name">${mois(k)}</td>${us.map(a => { const x = plus([D[k][a.id]]); return `<td>${o(x.kwh)}</td><td>${px(x)}</td>`; }).join('')}<td>${o(s.hc)}</td><td>${o(s.hp)}</td><td>${o(s.sol)}</td><td>${o(s.borne)}</td><td><b>${px(s)}</b></td></tr>`; }).join('') + '</tbody>';
+  const sel0 = $('a1').value; $('a1').innerHTML = [...new Set(AU.map(a => a.b))].map(b => `<option value="${esc(b)}">${esc(b === 'e308' ? 'VLB ou sans badge' : b === 'c3' ? 'C3' : AU.find(a => a.b === b).n)}</option>`).join(''); if (sel0) $('a1').value = sel0;
+  $('aL').innerHTML = AU.map(a => `<li>${esc(a.n)}${a.de ? `, depuis le ${jour(a.de)}` : ''}</li>`).join('');
   return { an, bas: t.bas, haut: t.haut };
 }
+$('fa').addEventListener('submit', async e => { e.preventDefault(); const b = $('a1').value, n = $('a2').value.trim(), de = $('a3').value, L = autos().map(({ b, n, de }) => ({ b, n, de })), x = L.find(a => a.b === b && a.de === de); if (!n) return; if (x) x.n = n; else L.push({ b, n, de });
+  try { await save('voitures/liste', { L }); $('a2').value = $('a3').value = ''; $('ae').textContent = 'Enregistré.'; } catch (y) { $('ae').textContent = 'Non enregistré : ' + (y?.message || 'erreur'); } });
 $('fk').addEventListener('submit', async e => { e.preventDefault(); const km = M.num($('k1').value), x = $('k3').value.trim() ? M.num($('k3').value) : null; $('ke').className = 'sm bad';
   if (!(km > 0) || $('k3').value.trim() && !(x >= 0)) { $('ke').textContent = 'Vérifiez les nombres.'; return; }
   try { await save('voitures/km', { km, date: $('k2').value, ext: x, ...(x == null && S.km?.next ? { next: S.km.next } : {}) }); $('fk').reset(); $('ke').className = 'sm'; $('ke').textContent = 'Enregistré.'; } catch (y) { $('ke').textContent = 'Non enregistré : ' + (y?.message || 'erreur'); } });
@@ -284,28 +297,33 @@ function direct() {
 setInterval(direct, 20000); addEventListener('visibilitychange', () => { if (!document.hidden) direct(); });
 function rappels() {
   const H = (S.hc || HC_DEF), sec = $('rap'); sec.hidden = true; if (!H) return;
-  const auj = isoJ(new Date()), lim = M.addDays(auj, -30), E = [H.debut]; for (let y = +H.debut.slice(0, 4); y <= +auj.slice(0, 4) + 1; y++) for (const s of H.saisons) { const x = `${y}-${s.du}`; if (x > H.debut) E.push(x); }
+  const auj = isoJ(new Date()), lim = M.addDays(auj, -30), DE = M.versions(H).map(v => v.debut), E = [...DE]; for (let y = +H.debut.slice(0, 4); y <= +auj.slice(0, 4) + 1; y++) for (const s of M.regime(H, `${y}-06-15`).saisons) { const x = `${y}-${s.du}`; if (x > H.debut && M.segW(M.saison(H, x)).join() !== M.segW(M.saison(H, M.addDays(x, -1))).join()) E.push(x); }
   const fait = x => { const r = S.rap[x] || {}; return r.v && r.b && r.m; }, ev = [...new Set(E)].sort().find(x => x >= lim && !fait(x)); if (!ev) return;
-  const s = M.saison(H, ev); if (!s) return; const W = M.segW(s).sort((a, b) => a[0] - b[0]), n = Math.round((Date.parse(ev) - Date.parse(auj)) / 864e5), r = S.rap[ev] || {}, [nuit, jourP] = W;
+  const s = M.saison(H, ev); if (!s) return; const W = M.segW(s).slice().sort((a, b) => (b[1] - b[0] + 1440) % 1440 - (a[1] - a[0] + 1440) % 1440), n = Math.round((Date.parse(ev) - Date.parse(auj)) / 864e5), r = S.rap[ev] || {}, [nuit, jourP] = W;
   const txt = W.map(w => `${hm(w[0])} à ${hm(w[1])}`).join(' ou '), L = [['v', `Voitures : départ à ${hm(nuit[0])}`], ['b', `Batterie : charge de nuit entre ${hm(nuit[0])} et ${hm(nuit[1])}`], ['m', `Lave-linge et autres minuteries : ${txt}`]];
   $('rpB').classList.toggle('vif', n <= 7);
   $('rT').textContent = n > 1 ? `À reprogrammer dans ${n} jours` : n === 1 ? 'À reprogrammer pour demain' : n === 0 ? 'À reprogrammer aujourd’hui' : 'Pensez à reprogrammer';
-  $('rS').textContent = `${ev === H.debut ? 'Nouvelles heures creuses' : s.du > s.au ? 'Passage aux horaires d’hiver' : 'Passage aux horaires d’été'} le ${jour(ev)}.${ev === H.debut && !H.confirme ? ' Date à confirmer par e-mail.' : ''}`;
+  $('rS').textContent = `${DE.includes(ev) ? 'Nouvelles heures creuses' : s.du > s.au ? 'Passage aux horaires d’hiver' : 'Passage aux horaires d’été'} le ${jour(ev)}.${ev === H.debut && !H.confirme ? ' Date à confirmer par e-mail.' : ''}`;
   $('rL').innerHTML = L.map(([k, t]) => `<label><input type="checkbox" data-r="${k}"${r[k] ? ' checked' : ''}><span>${esc(t)}</span></label>`).join(''); $('rL').dataset.e = ev; sec.hidden = false;
 }
 $('rL').addEventListener('change', async e => { const ev = $('rL').dataset.e, neu = { ...(S.rap[ev] || {}), [e.target.dataset.r]: e.target.checked }; $('rE').textContent = ''; try { await save('rappels/' + ev, neu); S.rap[ev] = neu; rappels(); } catch { e.target.checked = !e.target.checked; $('rE').textContent = 'Non enregistré, réessayez.'; } });
 /* ---------- Heures creuses ---------- */
 function creuses() {
-  const H = (S.hc || HC_DEF), d = new Date(), auj = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, av = H && auj < H.debut, sec = $('creux');
-  const der = S.factures.filter(f => !f.grille).flatMap(f => f.segs).filter(s => s.w && (!H || s.from < H.debut)).sort((a, b) => a.from < b.from ? 1 : -1)[0] || HC_AVANT, J = s => { const [m, j] = s.split('-').map(Number); return (j === 1 ? '1er' : j) + ' ' + ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][m - 1]; };
-  const L = []; if (der && (!H || av)) L.push([H ? `Jusqu’au ${J(M.addDays(H.debut, -1).slice(5))}` : 'Toute l’année', der, 1]);
-  if (H) { const ici = M.saison(H, av ? H.debut : auj); for (const s of [...H.saisons].sort((a, b) => (b === ici) - (a === ici))) L.push([`${s.du > s.au ? 'Hiver' : 'Été'}, du ${J(s.du)} au ${J(s.au)}`, s, !av && s === ici]); }
-  sec.hidden = !L.length; $('cT').textContent = av ? `Vos heures creuses changent le ${J(H.debut.slice(5))} ${H.debut.slice(0, 4)}` : 'Vos heures creuses';
+  const H = S.hc || HC_DEF, auj = isoJ(new Date()), V = M.versions(H), pro = V.find(v => v.debut > auj), ici = V.filter(v => v.debut <= auj).pop(), av = !!pro, sec = $('creux');
+  const der = S.factures.filter(f => !f.grille).flatMap(f => f.segs).filter(s => s.w && s.from < V[0].debut).sort((a, b) => a.from < b.from ? 1 : -1)[0] || HC_AVANT, J = s => { const [m, j] = s.split('-').map(Number); return (j === 1 ? '1er' : j) + ' ' + MOISL[m - 1]; };
+  const L = []; if (pro) L.push([`Jusqu’au ${J(M.addDays(pro.debut, -1).slice(5))}`, ici ? M.saison(H, auj) : der, 1]);
+  { const R0 = pro || ici, c = M.saison(H, pro ? pro.debut : auj); for (const s of [...R0.saisons].sort((a, b) => (b === c) - (a === c))) L.push([R0.saisons.length < 2 ? 'Toute l’année' : `${s.du > s.au ? 'Hiver' : 'Été'}, du ${J(s.du)} au ${J(s.au)}`, s, !av && s === c]); }
+  sec.hidden = !L.length; $('cT').textContent = av ? `Vos heures creuses changent le ${J(pro.debut.slice(5))} ${pro.debut.slice(0, 4)}` : 'Vos heures creuses';
   $('cS').textContent = H && !H.confirme ? 'Date annoncée par TotalEnergies, à confirmer par Enedis. Elle peut glisser.' : '';
   $('cL').innerHTML = L.map(([t, s, on]) => { const w = M.segW(s); return `<div class="cr"><div class="t"><b>${t}</b>${on ? '<em>en ce moment</em>' : ''}<span>${esc(M.winText(w).replace(/-/g, ' à ').replace(/, /g, ' et '))}</span></div><div class="jr">${w.flatMap(([a, b]) => a < b ? [[a, b]] : [[a, 1440], [0, b]]).map(([a, b]) => `<i style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></i>`).join('')}</div></div>`; }).join('');
-  if (H && document.activeElement !== $('h1')) $('h1').value = H.debut; $('fh').hidden = !H;
+  $('fh').hidden = !H;
+  const P = M.versions(H).pop(), par = d => P.saisons.find(s => s.du <= s.au ? s.du <= d && d <= s.au : d >= s.du || d <= s.au), w = s => M.winText(M.segW(s)).replace(/, /g, ' et '); if (!$('fh').contains(document.activeElement)) { $('h1').value = P.debut; $('h2').value = w(par('01-15')); $('h3').value = w(par('07-15')); }
 }
-$('fh').addEventListener('submit', async e => { e.preventDefault(); if (!(S.hc || HC_DEF)) return; try { await save('reglages/hc', { ...(S.hc || HC_DEF), debut: $('h1').value, confirme: true }); $('he').textContent = 'Date enregistrée, les calculs suivent.'; } catch (x) { $('he').textContent = 'Non enregistré : ' + (x?.message || 'erreur'); } });
+$('fh').addEventListener('submit', async e => { e.preventDefault(); const H = S.hc || HC_DEF, V = M.versions(H).map(({ suite, ...v }) => v), P = V[V.length - 1], d = $('h1').value, lu = i => M.windows($(i).value).map(x => x.join('-')).join(','), hi = lu('h2'), et = lu('h3'); if (!hi || !et) { $('he').textContent = 'Écrivez les plages ainsi : 1h34-7h04 et 14h04-16h34.'; return; }
+  const sa = [{ du: '11-01', au: '03-31', w: hi }, { du: '04-01', au: '10-31', w: et }], n = { debut: d, confirme: true, saisons: sa }, meme = sa.every(s => P.saisons.some(x => x.du === s.du && x.w === s.w));
+  if (meme || d <= P.debut) V[V.length - 1] = n; else V.push(n); // mêmes plages : on corrige la date ; plages nouvelles à une date plus tardive : on ajoute un changement
+  V.sort((a, b) => a.debut < b.debut ? -1 : 1); V.forEach(v => { v.confirme = true; });
+  try { await save('reglages/hc', { ...V[0], suite: V.slice(1) }); $('he').textContent = 'Enregistré. Les mois passés gardent leurs anciennes heures.'; } catch (x) { $('he').textContent = 'Non enregistré : ' + (x?.message || 'erreur'); } });
 /* ---------- Fraîcheur et manques ---------- */
 function frais() {
   const a = S.factures.flatMap(f => f.segs.map(s => s.to)).sort().pop(), e = R.months.filter(m => m.fine).map(m => m.key).pop(), h = Object.values(S.recharges).flat().map(s => s.d).sort().pop();
@@ -321,6 +339,9 @@ function missing(cout) {
     if (from) gaps.push([from, last]); gaps.forEach(g => L.push(`<b>Facture ou grille TotalEnergies</b> du ${jour(g[0])} au ${jour(g[1])}.`)); }
   const fin = R.months.filter(m => m.fine).map(m => m.key).pop(), att = VM ? Object.keys(VM).filter(k => k > fin) : []; if (att.length) L.push(`<b>Rapport Enphase</b> pour chiffrer les recharges de ${span(att.sort())}.`);
   if ((S.hc || HC_DEF) && !(S.hc || HC_DEF).confirme && last0() >= (S.hc || HC_DEF).debut) L.push('<b>Date réelle des nouvelles heures creuses</b> : à confirmer dans « Factures et prix » dès l’e-mail de TotalEnergies.');
+  { const H = S.hc || HC_DEF, n = w => M.segW({ w }).map(x => x.join('-')).sort().join(), f = S.factures.filter(f => !f.grille && !f.manuel && f.from >= H.debut).sort((a, b) => a.from < b.from ? 1 : -1)[0], s = f && f.segs.filter(s => s.w).pop();
+    if (s) { const ok = M.regime(H, s.to).saisons.flatMap(x => n(x.w).split(',')); if (n(s.w).split(',').some(x => !ok.includes(x))) L.push(`<b>Heures creuses à vérifier</b> : votre facture du ${jour(f.to)} indique ${esc(M.winText(M.segW(s)))}. Si elles ont changé, corrigez-les dans « Factures et prix ».`); } }
+  if (window.AUTONOME && R.months.length) { let d = null; try { d = localStorage.getItem('sauve'); } catch {} if (!d || Date.now() - +d > 100 * 864e5) L.push(`<b>Sauvegarde</b> : ${d ? 'la dernière date de plus de 3 mois' : 'aucune faite depuis ce téléphone'}. Détail, puis « Sauvegarder mes données ».`); }
   if (!(cout > 0)) L.push('<b>Coût des panneaux et de la batterie</b> : à saisir dans « Investissement ».');
   $('manque').innerHTML = L.map(x => `<li>${x}</li>`).join(''); $('mq').hidden = !L.length;
 }
@@ -340,7 +361,7 @@ let xl; async function borne(file) {
   await (xl ||= script('lib/xlsx.mini.min.js')); const wb = XLSX.read(new Uint8Array(await file.arrayBuffer())), r = Voitures.lire(wb.SheetNames.flatMap(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })));
   const ks = Object.keys(r.mois).sort(), tot = L => L.reduce((a, s) => a + s.e, 0); let garde = 0, n = 0;
   for (const k of ks) { const neu = r.mois[k]; if (tot(S.recharges[k] || []) > tot(neu) + .05) { garde++; continue; } await save('recharges/' + k, { s: neu }); S.recharges[k] = neu; n += neu.length; }
-  return `${n} recharges enregistrées, ${ks.length > 1 ? mois(ks[0]) + ' à ' + mois(ks[ks.length - 1]) : mois(ks[0])}.` + (garde ? ` ${garde} mois gardés tels quels, car la page en contenait déjà davantage.` : '') + (r.sans ? ` ${r.sans} lignes sans badge, comptées pour la E-308.` : '') + (r.autres.length ? ` Badge inconnu compté pour la E-308 : ${r.autres.join(', ')}.` : '');
+  return `${n} recharges enregistrées, ${ks.length > 1 ? mois(ks[0]) + ' à ' + mois(ks[ks.length - 1]) : mois(ks[0])}.` + (garde ? ` ${garde} mois gardés tels quels, car la page en contenait déjà davantage.` : '') + (r.sans ? ` ${r.sans} lignes sans badge, comptées pour la E-308.` : '') + (r.autres.length ? ` Nouveau badge, compté comme une voiture à part : ${r.autres.join(', ')}. Son nom se change dans « Détail ».` : '');
 }
 async function one(file) {
   if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
@@ -349,6 +370,7 @@ async function one(file) {
       return `grille ${mois(ym)} en ${g.kva} kVA : ${nf(g.segs[0].hpt, 4)} € HP et ${nf(g.segs[0].hct, 4)} € HC TTC.`; }
     const f = M.parseInvoice(lines);
     const ref = S.factures.find(x => x.pdl); if (ref && f.pdl && ref.pdl !== f.pdl) throw new Error(`facture d’un autre compteur (point de livraison …${f.pdl}), ignorée`);
+    const H0 = S.hc || HC_DEF; if (f.from && f.from >= H0.debut) f.bad = f.bad.filter(x => !/plages d.heures creuses/.test(x));
     if (f.bad.length) { if (f.from) { $('m1').value = f.from; $('m2').value = f.to; } $('fm').hidden = false; $('fm').closest('details').open = true; if (innerWidth <= 800) location.hash = 'details'; throw new Error(`non enregistrée : ${f.bad.join(' ; ')}. Complétez la période à la main dans « Factures et prix ».`); }
     const { no, bad, ...d } = f; await save('factures/' + no, d); S.factures = [...S.factures.filter(x => x.id !== no), { id: no, ...d }];
     return `facture du ${jour(f.from)} au ${jour(f.to)}, ${nf(f.kp)} kWh HP et ${nf(f.kc)} kWh HC, détail recalculé au centime.`;
@@ -376,7 +398,7 @@ $('sv').addEventListener('click', async () => { const say = t => { $('se').textC
   try {
     if (window.AUTONOME) { const f = new File([data], nom, { type: 'application/json' }); if (navigator.canShare?.({ files: [f] }) && /iPhone|iPad/.test(navigator.userAgent)) await navigator.share({ files: [f] }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } }
     else { const d = await window.claude?.use('downloads'); if (!d) return say('Téléchargement indisponible ici.'); await d.save({ filename: nom, data }); }
-    say('Sauvegarde créée.');
+    say('Sauvegarde créée.'); try { localStorage.setItem('sauve', Date.now()); } catch {} missing(1);
   } catch { say('Sauvegarde annulée.'); } });
 let busy = false;
 async function take(files) {
@@ -407,7 +429,7 @@ const ro = new ResizeObserver(() => { if (R) { chart(); if (dernier) dernier(); 
   db = window.claude?.use ? await claude.use('db') : null;
   if (!db) { $('titre').textContent = 'Données indisponibles ici'; $('sous').textContent = 'Ce navigateur bloque l’enregistrement (navigation privée ?).'; return; }
   const slow = setTimeout(() => { $('sous').textContent = 'Les données tardent à répondre, elles sont peut-être incomplètes.'; }, 10000), obj = (d, f) => Object.fromEntries(d.map(x => [x.id, f(x.data())]));
-  const put = { mesures: d => S.mesures = obj(d, M.unpack), jours: d => S.jours = obj(d, M.unpack), factures: d => S.factures = d.map(x => ({ ...x.data(), id: x.id })).filter(f => Array.isArray(f.segs) && f.segs.length), invest: d => S.invest = d.map(x => ({ ...x.data(), id: x.id })), recharges: d => S.recharges = obj(d, x => Array.isArray(x.s) ? x.s : []), rappels: d => S.rap = obj(d, x => x), reglages: d => S.hc = (x => x && /^\d{4}-\d\d-\d\d$/.test(x.debut) && Array.isArray(x.saisons) ? x : null)(d.find(x => x.id === 'hc')?.data()), voitures: d => S.km = d.find(x => x.id === 'km')?.data() || null };
+  const put = { mesures: d => S.mesures = obj(d, M.unpack), jours: d => S.jours = obj(d, M.unpack), factures: d => S.factures = d.map(x => ({ ...x.data(), id: x.id })).filter(f => Array.isArray(f.segs) && f.segs.length), invest: d => S.invest = d.map(x => ({ ...x.data(), id: x.id })), recharges: d => S.recharges = obj(d, x => Array.isArray(x.s) ? x.s : []), rappels: d => S.rap = obj(d, x => x), reglages: d => S.hc = (x => x && /^\d{4}-\d\d-\d\d$/.test(x.debut) && Array.isArray(x.saisons) ? x : null)(d.find(x => x.id === 'hc')?.data()), voitures: d => { S.km = d.find(x => x.id === 'km')?.data() || null; const l = d.find(x => x.id === 'liste')?.data()?.L; S.autos = Array.isArray(l) ? l.filter(a => a && typeof a.b === 'string' && typeof a.n === 'string') : null; } };
   for (const c in put) db.collection(c).onSnapshot(s => { RAW[c] = Object.fromEntries(s.docs.map(x => [x.id, x.data()])); put[c](s.docs); if (!s.metadata.fromCache) got[c] = 1; const pret = Object.keys(put).every(k => got[k]); if (pret) clearTimeout(slow); if (!busy && pret) draw(); }, () => { clearTimeout(slow); $('sous').textContent = 'Connexion aux données perdue. Rechargez la page.'; });
 })();
 }</script></body></html>

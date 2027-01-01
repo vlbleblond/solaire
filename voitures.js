@@ -20,7 +20,7 @@ function lire(lignes) {
     if (e < .05) continue; // branchement sans charge
     let h = 0; for (const [, n, u] of t[col.h].matchAll(/(\d+)\s*(h|min|s)/g)) h += n * { h: 1, min: 1 / 60, s: 1 / 3600 }[u];
     const b = col.b < 0 ? '' : t[col.b]; if (!b || b === 'n/a') sans++; else if (!/c3|vlb|308/.test(b)) autres.add(l[col.b].trim());
-    L.push({ d: `${ym}-${m[1].padStart(2, '0')}`, e, h: Math.round(h * 1000) / 1000, v: /c3/.test(b) ? 'c3' : 'e308' });
+    L.push({ d: `${ym}-${m[1].padStart(2, '0')}`, e, h: Math.round(h * 1000) / 1000, v: /c3/.test(b) ? 'c3' : !b || b === 'n/a' || /vlb|308/.test(b) ? 'e308' : 'b-' + b.replace(/[^a-z0-9]+/g, '-').slice(0, 40), ...(b && b !== 'n/a' && !/c3|vlb|308/.test(b) ? { n: String(l[col.b]).trim().slice(0, 40) } : {}) });
   }
   if (!Object.keys(mois).length) throw new Error('ce n’est pas un export des sessions de la borne');
   return { mois, autres: [...autres], sans };

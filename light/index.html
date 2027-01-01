@@ -33,11 +33,12 @@ h1,h2,p{text-wrap:balance}h1,h2,.g{font-family:"Space Grotesk",Inter,sans-serif;
 <a class="bt" href="rappels.ics">Ajouter les rappels à mon calendrier</a><p class="mut">Votre iPhone vous préviendra la veille de chaque changement d’horaires.</p></div></section>
 <script>{
 const $ = i => document.getElementById(i), M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const AVANT = [[0, 444], [1404, 1440]], HIVER = [[94, 424], [844, 994]], ETE = [[4, 304], [904, 1084]];
+let HO = { avant: [[1404, 444]], versions: [{ debut: '2027-01-20', hiver: [[94, 424], [844, 994]], ete: [[4, 304], [904, 1084]] }] };
+const plg = L => Array.isArray(L) && L.length > 0 && L.every(w => Array.isArray(w) && w.length === 2 && w.every(x => Number.isInteger(x) && x >= 0 && x <= 1440)), bon = o => o && plg(o.avant) && Array.isArray(o.versions) && o.versions.length > 0 && o.versions.every(v => /^\d{4}-\d\d-\d\d$/.test(v.debut) && plg(v.hiver) && plg(v.ete)), coupe = L => L.flatMap(([a, b]) => a < b ? [[a, b]] : [[0, b], [a, 1440]]);
 const lit = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecrit = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-let L = lit('total') || '', debut = '2027-01-20';
+let L = lit('total') || ''; try { const o = JSON.parse(lit('horaires')); if (bon(o)) HO = o; } catch {}
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, hm = t => `${Math.floor(t / 60) % 24}h${String(t % 60).padStart(2, '0')}`, date = s => { const [y, m, j] = s.split('-').map(Number); return `${j === 1 ? '1er' : j} ${M[m - 1]} ${y}`; };
-const ete = s => s.slice(5) >= '04-01' && s.slice(5) <= '10-31', plages = s => s < debut ? AVANT : ete(s) ? ETE : HIVER;
+const ete = s => s.slice(5) >= '04-01' && s.slice(5) <= '10-31', brut = s => { const v = HO.versions.filter(v => v.debut <= s).pop(); return !v ? HO.avant : ete(s) ? v.ete : v.hiver; }, plages = s => coupe(brut(s));
 function etat() {
   const d = new Date(), c = n => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes() + n), t = x.getHours() * 60 + x.getMinutes(); return [plages(iso(x)).some(([a, b]) => t >= a && t < b), t]; };
   const la = c(0)[0]; let n = 1; while (n < 1440 && c(n)[0] === la) n++; let k = n; if (la) while (k < 2880 && !c(k)[0]) k++; let z = k; while (z < 4320 && c(z)[0]) z++;
@@ -47,19 +48,19 @@ function etat() {
 }
 function total() {
   const m = L.trim().match(/^(\d{1,7});(\d{4}-\d\d);(\d{4}-\d\d)(?:;(\d{4}-\d\d-\d\d))?$/); if (!m) { $('t').textContent = '–'; $('tp').textContent = 'Le total s’affichera avec Internet.'; return; }
-  const an = s => `${M[+s.slice(5) - 1]} ${s.slice(0, 4)}`; $('t').textContent = (+m[1]).toLocaleString('fr-FR') + ' €'; $('tp').textContent = `gagnés depuis la pose des panneaux, d’${/^[aeiouéô]/.test(an(m[2])) ? '' : 'e '}${an(m[2])} à ${an(m[3])}.`.replace('d’e ', 'de '); if (m[4]) debut = m[4];
+  const an = s => `${M[+s.slice(5) - 1]} ${s.slice(0, 4)}`; $('t').textContent = (+m[1]).toLocaleString('fr-FR') + ' €'; $('tp').textContent = `gagnés depuis la pose des panneaux, d’${/^[aeiouéô]/.test(an(m[2])) ? '' : 'e '}${an(m[2])} à ${an(m[3])}.`.replace('d’e ', 'de ');
 }
 function rappels() {
-  const auj = iso(new Date()), plus = (s, n) => { const [y, m, j] = s.split('-').map(Number); return iso(new Date(y, m - 1, j + n)); }, lim = plus(auj, -30), E = [debut];
-  for (let y = +debut.slice(0, 4); y <= +auj.slice(0, 4) + 1; y++) for (const x of [`${y}-04-01`, `${y}-11-01`]) if (x > debut) E.push(x);
+  const auj = iso(new Date()), plus = (s, n) => { const [y, m, j] = s.split('-').map(Number); return iso(new Date(y, m - 1, j + n)); }, lim = plus(auj, -30), DE = HO.versions.map(v => v.debut), debut = DE[0], E = [...DE];
+  for (let y = +debut.slice(0, 4); y <= +auj.slice(0, 4) + 1; y++) for (const x of [`${y}-04-01`, `${y}-11-01`]) if (x > debut && !E.includes(x) && JSON.stringify(brut(x)) !== JSON.stringify(brut(plus(x, -1)))) E.push(x); E.sort();
   const fait = x => lit('v' + x) === '1' && lit('m' + x) === '1', ev = E.find(x => x >= lim && !fait(x)); $('rp').hidden = !ev; if (!ev) return;
-  const n = Math.round((Date.parse(ev) - Date.parse(auj)) / 864e5), P = ete(ev) ? ETE : HIVER, p = P.map(w => `${hm(w[0])} à ${hm(w[1])}`).join(' ou ');
-  $('rp').classList.toggle('vif', n <= 7); $('rt').textContent = n > 1 ? `À reprogrammer dans ${n} jours` : n === 1 ? 'À reprogrammer pour demain' : n === 0 ? 'À reprogrammer aujourd’hui' : 'Pensez à reprogrammer'; $('rs').textContent = `${ev === debut ? 'Nouvelles heures creuses' : ete(ev) ? 'Horaires d’été' : 'Horaires d’hiver'} à partir du ${date(ev)}.`;
+  const n = Math.round((Date.parse(ev) - Date.parse(auj)) / 864e5), P = brut(ev).slice().sort((a, b) => (b[1] - b[0] + 1440) % 1440 - (a[1] - a[0] + 1440) % 1440), p = P.map(w => `${hm(w[0])} à ${hm(w[1])}`).join(' ou ');
+  $('rp').classList.toggle('vif', n <= 7); $('rt').textContent = n > 1 ? `À reprogrammer dans ${n} jours` : n === 1 ? 'À reprogrammer pour demain' : n === 0 ? 'À reprogrammer aujourd’hui' : 'Pensez à reprogrammer'; $('rs').textContent = `${DE.includes(ev) ? 'Nouvelles heures creuses' : ete(ev) ? 'Horaires d’été' : 'Horaires d’hiver'} à partir du ${date(ev)}.`;
   $('rl').innerHTML = [['v', `Voiture : départ de la charge à ${hm(P[0][0])}`], ['m', `Lave-linge et autres minuteries : ${p}`]].map(([k, t]) => `<label><input type="checkbox" data-k="${k + ev}"${lit(k + ev) === '1' ? ' checked' : ''}><span>${t}</span></label>`).join('');
 }
 $('rl').addEventListener('change', e => { ecrit(e.target.dataset.k, e.target.checked ? '1' : '0'); rappels(); });
 const tout = () => { total(); etat(); rappels(); };
-async function charge() { try { const r = await fetch('total.txt?' + Date.now(), { cache: 'no-store' }); if (r.ok) { const t = (await r.text()).trim(); if (/^\d{1,7};/.test(t)) { L = t; ecrit('total', t); tout(); } } } catch {} }
+async function charge() { try { const r = await fetch('horaires.json?' + Date.now(), { cache: 'no-store' }), o = r.ok && await r.json(); if (bon(o)) { HO = o; ecrit('horaires', JSON.stringify(o)); tout(); } } catch {} try { const r = await fetch('total.txt?' + Date.now(), { cache: 'no-store' }); if (r.ok) { const t = (await r.text()).trim(); if (/^\d{1,7};/.test(t)) { L = t; ecrit('total', t); tout(); } } } catch {} }
 tout(); charge(); setInterval(etat, 20000); addEventListener('visibilitychange', () => { if (!document.hidden) { tout(); charge(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }</script></body></html>
