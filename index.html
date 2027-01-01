@@ -109,7 +109,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <details><summary>Comment le gain est calculé</summary><div>
 <p>Pour chaque quart d’heure : <b>(consommation de la maison − électricité importée) × prix TTC du moment</b>. C’est ce que vous auriez payé sans l’installation, moins ce que vous avez payé avec.</p>
 <p>Quand la batterie charge la nuit, le quart d’heure compte en négatif, au prix heures creuses. Quand elle se vide en journée, elle compte en positif, au prix heures pleines. Le delta HC/HP est donc compté, pertes de la batterie déduites.</p>
-<p>Le surplus injecté vaut 0 €. L’abonnement n’entre pas dans le calcul. Le prix TTC est (prix du kWh + accise) × 1,20, lu sur la facture qui couvre la date. Après la dernière facture, la page prend la grille mensuelle de votre offre, avec les heures creuses de la dernière facture ; la facture suivante la remplace. À partir du changement annoncé par Enedis, les heures creuses d’été et d’hiver s’appliquent selon la date.</p>
+<p>Le surplus injecté vaut 0 €. L’abonnement n’entre pas dans le calcul. Le prix TTC est (prix du kWh + accise) × 1,20, lu sur la facture qui couvre la date. Après la dernière facture, la page prend la grille mensuelle de votre offre, avec les heures creuses de la dernière facture ; la facture suivante la remplace. Si TotalEnergies n’a publié aucune grille un mois donné et que les prix d’avant et d’après sont identiques, ce prix est gardé. À partir du changement annoncé par Enedis, les heures creuses d’été et d’hiver s’appliquent selon la date.</p>
 <p>Le total du mois est une mesure. Sa répartition suit une règle : les panneaux reçoivent ce que la maison pouvait consommer en direct, la batterie reçoit le reste. La part « nuit » attribue l’énergie sortie de la batterie au prorata de ce que le réseau y a mis en heures creuses dans le mois.</p>
 <p>Enphase corrige parfois son compteur de batterie par une valeur négative isolée. Elle est gardée telle quelle, et un fichier qui en contient trop est refusé.</p>
 <p>Vos fichiers sont lus dans votre navigateur ; seuls les prix, les kWh, les durées et les dates sont gardés.</p></div></details>
@@ -213,7 +213,7 @@ function etat(m) {
   if (m.gain == null) return ['Facture manquante', 1];
   if (m.prov) return ['Provisoire, en attente de facture', 0];
   if (m.priced < .995) return ['Facturé en partie', 0];
-  return m.complet ? [m.grille ? 'Vérifié, prix de la grille' : 'Vérifié', 0] : [`Relevés partiels (${nf(m.cover * 100)} %)`, 0];
+  return m.complet ? [m.prolonge ? 'Vérifié, prix de la grille précédente (aucune publiée)' : m.grille ? 'Vérifié, prix de la grille' : 'Vérifié', 0] : [`Relevés partiels (${nf(m.cover * 100)} %)`, 0];
 }
 function table(cout) {
   let c = 0; const rows = R.months.map(m => { if (fiable(m)) c += m.gain; const [t, b] = etat(m);
@@ -226,7 +226,7 @@ function invoices() {
   const cachee = f => { let d = f.from; for (; d <= f.to; d = M.addDays(d, 1)) if (!vraies.some(v => v.segs.some(s => s.from <= d && d <= s.to))) return false; return true; }, nc = R.invoices.filter(f => f.grille && cachee(f)).length;
   $('ng').textContent = nc ? `${nc} grilles ne sont pas listées : une facture couvre déjà leur mois et passe avant.` : '';
   const rows = R.invoices.filter(f => !f.grille || !cachee(f)).sort((a, b) => a.from < b.from ? 1 : -1).map(f => { const s = f.segs[f.segs.length - 1], tot = (f.kp || 0) + (f.kc || 0), ec = tot && f.cover > .99 ? (f.hpE + f.hcE) / tot - 1 : null;
-    return `<tr><td class="name">${f.manuel ? 'Saisie à la main' : f.grille ? 'Grille ' + mois(f.from.slice(0, 7)) : 'n° ' + esc(f.id)}</td><td>${jour(f.from)} au ${jour(f.to)}</td><td>${p(s, 'hp')}</td><td>${p(s, 'hc')}</td><td>${esc(M.winText(M.segW(s)))}</td><td>${f.kp || f.kc ? nf(f.kp) + ' / ' + nf(f.kc) : '–'}</td><td>${f.grille ? '–' : ec == null ? 'pas encore comparable' : `<span class="${Math.abs(ec) > .03 ? 'bad' : ''}">${nf(f.hpE)} / ${nf(f.hcE)} (${ec > 0 ? '+' : ''}${nf(ec * 100, 1)} %)</span>`}</td><td>${del('factures', f.id)}</td></tr>`; });
+    return `<tr><td class="name">${f.manuel ? 'Saisie à la main' : f.prolonge ? mois(f.from.slice(0, 7)) + ', sans grille : prix précédent' : f.grille ? 'Grille ' + mois(f.from.slice(0, 7)) : 'n° ' + esc(f.id)}</td><td>${jour(f.from)} au ${jour(f.to)}</td><td>${p(s, 'hp')}</td><td>${p(s, 'hc')}</td><td>${esc(M.winText(M.segW(s)))}</td><td>${f.kp || f.kc ? nf(f.kp) + ' / ' + nf(f.kc) : '–'}</td><td>${f.grille ? '–' : ec == null ? 'pas encore comparable' : `<span class="${Math.abs(ec) > .03 ? 'bad' : ''}">${nf(f.hpE)} / ${nf(f.hcE)} (${ec > 0 ? '+' : ''}${nf(ec * 100, 1)} %)</span>`}</td><td>${f.prolonge ? '' : del('factures', f.id)}</td></tr>`; });
   $('tf').innerHTML = `<thead><tr><th class="name">Facture</th><th>Période</th><th>HP TTC €/kWh</th><th>HC TTC €/kWh</th><th>Heures creuses</th><th>Linky HP / HC</th><th>Enphase HP / HC</th><th></th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="8">Aucune facture.</td></tr>'}</tbody>`;
   $('inv').innerHTML = S.invest.length ? `<thead><tr><th class="name">Poste</th><th>Date</th><th>Montant TTC</th><th>Primes</th><th>Net</th><th>Garantie (ans)</th><th></th></tr></thead><tbody>${S.invest.slice().sort((a, b) => a.date < b.date ? -1 : 1).map(i => `<tr><td class="name">${esc(i.quoi)}</td><td>${jour(i.date)}</td><td>${eur(i.montant, 2)}</td><td>${eur(i.prime || 0, 2)}</td><td><b>${eur(i.montant - (i.prime || 0), 2)}</b></td><td><input data-g="${esc(i.id)}" aria-label="Garantie en années" inputmode="decimal" style="width:72px" value="${esc(i.garantie || '')}"></td><td>${del('invest', i.id)}</td></tr>`).join('')}</tbody>` : '';
 }
@@ -297,7 +297,7 @@ function missing(cout) {
   const L = [], span = a => a.length > 3 ? `${mois(a[0])} à ${mois(a[a.length - 1])} (${a.length} mois)` : a.map(mois).join(', ');
   const noQ = R.months.filter(m => !m.fine || m.manque).map(m => m.key);
   if (noQ.length) L.push(`<b>Rapport Enphase</b> « Énergie nette mensuelle » : ${span(noQ)}. Dans l’appli : Menu, Système, Rapports.`);
-  if (R.first) { const end = R.months[R.months.length - 1], last = `${end.key}-${end.days}`, segs = S.factures.flatMap(f => f.segs); let d = R.first, from = null, gaps = [];
+  if (R.first) { const end = R.months[R.months.length - 1], last = `${end.key}-${end.days}`, segs = F.flatMap(f => f.segs); let d = R.first, from = null, gaps = [];
     for (let i = 0; d <= last && i < 9000; i++, d = M.addDays(d, 1)) { const ok = segs.some(s => s.from <= d && d <= s.to); if (!ok && !from) from = d; if (ok && from) { gaps.push([from, M.addDays(d, -1)]); from = null; } }
     if (from) gaps.push([from, last]); gaps.forEach(g => L.push(`<b>Facture ou grille TotalEnergies</b> du ${jour(g[0])} au ${jour(g[1])}.`)); }
   const fin = R.months.filter(m => m.fine).map(m => m.key).pop(), att = VM ? Object.keys(VM).filter(k => k > fin) : []; if (att.length) L.push(`<b>Rapport Enphase</b> pour chiffrer les recharges de ${span(att.sort())}.`);

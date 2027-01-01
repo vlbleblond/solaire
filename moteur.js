@@ -166,7 +166,16 @@ function parseGrid(lines, kva) {
 // hc = { debut, saisons: [{ du: 'MM-JJ', au: 'MM-JJ', w: '94-424,844-994' }] } ; w en minutes depuis minuit
 const saison = (hc, iso) => { const d = iso.slice(5); return hc.saisons.find(s => s.du <= s.au ? s.du <= d && d <= s.au : d >= s.du || d <= s.au) || null; };
 // à partir de la date du changement, chaque période de prix est découpée par saison ; une saisie à la main garde ses plages
+// un mois sans grille publiée, entre deux grilles aux prix identiques, garde ce prix ; si les prix diffèrent, le mois reste sans prix
+function combler(factures) {
+  const G = factures.filter(f => f.grille && f.segs && f.segs.length).sort((a, b) => a.from < b.from ? -1 : 1), plus = [];
+  for (let i = 1; i < G.length; i++) { const a = G[i - 1], b = G[i], x = a.segs[a.segs.length - 1], y = b.segs[0], de = addDays(a.to, 1), au = addDays(b.from, -1);
+    if (de > au || au > addDays(de, 61) || a.kva !== b.kva || ['hp', 'hc'].some(k => Math.abs(ttc(x, k) - ttc(y, k)) > 5e-5)) continue;
+    plus.push({ id: 'prolonge-' + de, grille: true, prolonge: true, kva: a.kva, from: de, to: au, kp: 0, kc: 0, segs: [{ ...x, from: de, to: au, pl: 1 }] }); }
+  return plus.length ? [...factures, ...plus] : factures;
+}
 function horaires(factures, hc) {
+  factures = combler(factures);
   if (!hc || !hc.debut || !hc.saisons) return factures;
   return factures.map(f => f.manuel ? f : { ...f, segs: f.segs.flatMap(s => {
     if (s.to < hc.debut) return [s];
@@ -227,7 +236,7 @@ function compute({ mesures, jours, factures, prov, hc }) {
         ok++;
         if (g('I') != null) { const s = (p || lastSeg)?.share[q]; if (s != null && p) { day.hc += g('I') * s; day.hp += g('I') * (1 - s); day.n++; } }
         if (!p) continue;
-        priced++; if (p.prov) r.prov = true; if (p.g) r.grille = true;
+        priced++; if (p.prov) r.prov = true; if (p.g) r.grille = true; if (p.pl) r.prolonge = true;
         const e = p.share[q] * p.HC + (1 - p.share[q]) * p.HP;
         gain += net * e;
         if (full) {
