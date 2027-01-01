@@ -69,6 +69,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 #ch{display:block;height:270px;width:100%}#ch text{fill:var(--mut);font:13px Inter,sans-serif}#ch .v{fill:var(--ink);font-weight:500}#tip{min-height:24px}
 </style>
 <section data-v="solaire"><div class="w"><h2 id="chT">Mois par mois</h2><div class="leg" id="leg"></div><div><svg id="ch" role="img" aria-label="Graphique mensuel, détaillé dans « Tous les mois »"></svg></div><div id="tip" class="sm mut" aria-live="polite"></div></div></section>
+<section id="don" data-v="solaire" hidden><div class="w"><h2 id="dT"></h2><p class="mut" id="dS"></p><ul class="don" id="dL"></ul><p class="sm mut" id="dP">Pâle : le même mois de l’année d’avant.</p></div></section>
+<style>.don{list-style:none;padding:0;margin:16px 0 12px;max-width:640px}.don li{display:grid;grid-template-columns:5.2em minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:5px 0;margin:0}.don i{display:block;height:11px;border-radius:3px;background:var(--sol);min-width:2px}.don i+i{height:5px;margin-top:2px;opacity:.35}.don b{text-align:right;font-variant-numeric:tabular-nums}</style>
 <style>
 .voit{background:var(--mist)}.cars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:end;margin-top:18px}.car .ic{width:112px;height:70px;margin-bottom:6px}.car h3{margin-bottom:6px}.car span{display:block;font-size:15px;color:var(--mut)}.car strong{color:var(--ink)}
 .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;height:170px;align-items:end}.cols div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}.cols i{display:block}.cols i:first-of-type{border-radius:4px 4px 0 0}.cols small{font-size:13px;color:var(--mut)}
@@ -130,7 +132,7 @@ body:not([data-t=accueil])>section{padding-top:calc(26px + env(safe-area-inset-t
 <a href="#voitures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v-5l2.500-5.500h11L20 12v5zM4 12h16M6 17v2M18 17v2M7.500 14.500h1M15.500 14.500h1"/></svg>Voitures</a>
 <a href="#documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>Ajouter</a>
 <a href="#details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Détail</a></nav>
-<script src="autonome.js?v=7"></script><script src="moteur.js?v=7"></script><script src="voitures.js?v=7"></script>
+<script src="autonome.js?v=8"></script><script src="moteur.js?v=8"></script><script src="voitures.js?v=8"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('form input,form select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c}})})</script>
 <script>{
 const M = Moteur, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -160,7 +162,7 @@ function draw() {
   Q.push(V ? ['car', four(V.bas, V.haut), `de recharge des voitures en ${V.an}`, 'var(--p308)'] : ['car', '–', 'export de la borne à déposer', 'var(--p308)']);
   Q.push(['doc', pct != null ? nf(pct * 100, 1) + '\u00a0%' : '–', pct != null ? 'de l’investissement remboursé' : 'investissement à renseigner']);
   $('figs').innerHTML = Q.map(([i, a, b, c]) => `<div>${ic(i, c)}<div><div class="big">${esc(a)}</div><span>${esc(b)}</span></div></div>`).join('');
-  course(sur, cout); dernier = () => course(sur, cout); chart(); table(cout); invoices(); missing(cout); frais(); creuses(); rappels(); direct(); window.AUTONOME?.total?.(sur.length ? [Math.round(G), R.first.slice(0, 7), sur[sur.length - 1].key, (S.hc || HC_DEF).debut].join(';') : null);
+  course(sur, cout); dernier = () => course(sur, cout); chart(); dons(); table(cout); invoices(); missing(cout); frais(); creuses(); rappels(); direct(); window.AUTONOME?.total?.(sur.length ? [Math.round(G), R.first.slice(0, 7), sur[sur.length - 1].key, (S.hc || HC_DEF).debut].join(';') : null);
 }
 const estBat = i => /batterie/i.test(i.quoi);
 function projection(sur, cout) {
@@ -206,11 +208,20 @@ function chart() {
     return `<g data-k="${m.key}" style="cursor:pointer"><rect x="${s * i}" y="0" width="${s}" height="${H}" fill="${sel === m.key ? 'var(--mist)' : 'transparent'}"/>${r}<text class="v" x="${cx}" y="${y(a) - 7}" text-anchor="middle">${lab}</text><text x="${cx}" y="${H - 26}" text-anchor="middle">${fin ? 'JFMAMJJASOND'[+m.key.slice(5) - 1] : MOIS[+m.key.slice(5) - 1]}</text>${i === 0 || m.key.endsWith('-01') ? `<text x="${cx}" y="${H - 8}" text-anchor="middle">${m.key.slice(0, 4)}</text>` : ''}</g>`;
   }).join('') + `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
   const m = ms.find(m => m.key === sel);
-  $('tip').textContent = m ? `${mois(m.key)} : ${nf(m.P)} kWh produits` + (m.gain != null ? `, gain ${eur(m.gain, 2)} (panneaux ${eur(m.sol, 2)}, batterie ${eur(m.bat, 2)}, dont charge de nuit ${eur(m.hc, 2)})` : `, ${etat(m)[0].toLowerCase()}`) : (E ? 'En euros, 12 derniers mois. ' : 'En kWh. ') + 'Touchez un mois pour son détail.';
+  $('tip').textContent = m ? `${mois(m.key)} : ${nf(m.P)} kWh produits${m.E != null ? `, ${nf(m.E)} donnés` : ''}` + (m.gain != null ? `, gain ${eur(m.gain, 2)} (panneaux ${eur(m.sol, 2)}, batterie ${eur(m.bat, 2)}, dont charge de nuit ${eur(m.hc, 2)})` : `, ${etat(m)[0].toLowerCase()}`) : (E ? 'En euros, 12 derniers mois. ' : 'En kWh. ') + 'Touchez un mois pour son détail.';
 }
 $('ch').addEventListener('click', e => { const g = e.target.closest('g'); if (g) { sel = sel === g.dataset.k ? null : g.dataset.k; chart(); } });
 const faux = m => m.bilan != null && Math.abs(m.bilan) > .03 || m.ecartP != null && Math.abs(m.ecartP) > .02;
 const fiable = m => m.gain != null && !m.prov && !faux(m);
+function dons() {
+  const A = R.months.filter(m => m.E != null), L = A.slice(-12).reverse(), f = L[0]; $('don').hidden = !f; if (!f) return;
+  const an = f.key.slice(0, 4), Y = A.filter(m => m.key.startsWith(an)), t = Y.reduce((a, m) => a + m.E, 0), p = Y.reduce((a, m) => a + (m.P || 0), 0), de = k => A.find(m => m.key === k), av = m => de(`${+m.key.slice(0, 4) - 1}${m.key.slice(4)}`);
+  const hi = Math.max(1, ...L.flatMap(m => [m.E, av(m)?.E || 0]));
+  $('dT').textContent = `${nf(t)}\u00a0kWh donnés au réseau en ${an}`;
+  $('dS').textContent = (p ? `Soit ${nf(t / p * 100)}\u00a0% de votre production. ` : '') + 'Plus la barre est courte, plus vous profitez de votre soleil.';
+  $('dP').hidden = !L.some(av);
+  $('dL').innerHTML = L.map(m => { const o = av(m); return `<li><span>${mois(m.key)}</span><div><i style="width:${m.E / hi * 100}%"></i>${o ? `<i style="width:${o.E / hi * 100}%" title="${nf(o.E)} kWh un an avant"></i>` : ''}</div><b>${nf(m.E)}\u00a0kWh</b></li>`; }).join('');
+}
 function etat(m) {
   if (m.manque) return ['Rapport sans consommation ni import', 1];
   if (!m.fine) return ['Rapport au quart d’heure manquant', 1];
