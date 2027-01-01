@@ -55,5 +55,7 @@ function fusion(b, m, t) { // base, le mien, l'autre : mes changements s'ajouten
 function magLeclerc(s) { // adresse d'une recherche faite dans le magasin -> modèle où {q} est remplacé par l'article ; sinon la boutique avec son serveur
   const u = (String(s).match(/(?:https?:\/\/)?[\w.-]*leclerc(?:drive|chezmoi)\.fr\/[^\s<>"]*/i) || [''])[0].replace(/^(?:https?:\/\/)?/i, 'https://'); if (!/^https:\/\/(?:[a-z0-9-]+\.)*leclerc(?:drive|chezmoi)\.fr\//i.test(u)) return '';
   const r = u.match(/^(.*?[?&#][^=&?#]*(?:recherche|search|texte)[^=&?#]*=)([^&#]+)(.*)$/i); if (r) return r[1] + '{q}' + r[3].replace(/[?&](?:page|numPage|tri)=[^&#]*/gi, '');
+  const c = u.match(/^(https:\/\/[^?#]*\/recherche\/)([^\/?#]+)/i); if (c) return c[1] + '{q}'; // site mobile : …/recherche/Lait
+  const d = u.match(/^https:\/\/m-courses\.leclercdrive\.fr\/magasin-\d{6}-[^\/?#]+/i); if (d) return d[0] + '/recherche/{q}';
   const b = u.match(/^https:\/\/fd\d+-courses\.leclercdrive\.fr\/magasin-\d{6}-[^\/?#]+/i); return b ? b[0].replace(/\.aspx$/i, '') + '/recherche.aspx?TexteRecherche={q}' : ''; }
-const rechLeclerc = (m, n) => m.replace('{q}', () => encodeURIComponent(n));
+const rechLeclerc = (m, n) => m.replace('{q}', () => encodeURIComponent(n.replace(/[^\p{L}\p{N}'’ -]+/gu, ' ').replace(/\s+/g, ' ').trim()));
