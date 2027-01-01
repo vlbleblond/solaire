@@ -1,5 +1,5 @@
 // Garde la page utilisable sans réseau. Le réseau passe d'abord ; s'il traîne plus de 4 s, la copie gardée prend le relais.
-const V = 'solaire-9', F = ['./', 'index.html', 'autonome.js?v=9', 'moteur.js?v=9', 'voitures.js?v=9', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.mini.min.js', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
+const V = 'solaire-10', F = ['./', 'index.html', 'autonome.js?v=10', 'moteur.js?v=10', 'voitures.js?v=10', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.mini.min.js', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
 addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())); });
 addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => clients.claim())); });
 addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || /version\.txt$|\/light\//.test(u.pathname)) return;

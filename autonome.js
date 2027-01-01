@@ -1,6 +1,6 @@
 // Version autonome : les données restent dans ce téléphone (IndexedDB), sans compte ni serveur.
 (() => {
-  const V = '9', F = ['index.html', 'autonome.js?v=' + V, 'moteur.js?v=' + V, 'voitures.js?v=' + V], ec = {};
+  const V = '10', F = ['index.html', 'autonome.js?v=' + V, 'moteur.js?v=' + V, 'voitures.js?v=' + V], ec = {};
   const neuve = async () => { try { const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' }); const v = r.ok ? (await r.text()).trim() : V; return /^\d+$/.test(v) && +v > +V; } catch { return false; } };
   // vérifie d'abord que le site répond, puis vide l'ancienne copie ; les données (IndexedDB) ne sont pas touchées
   const maj = async () => { const r = await fetch('index.html?' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('hors ligne'); for (const k of await caches.keys()) await caches.delete(k); const s = await navigator.serviceWorker?.getRegistration(); await s?.update().catch(() => {}); location.replace('./?maj=' + Date.now() + location.hash); };

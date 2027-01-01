@@ -126,6 +126,7 @@ body[data-t=accueil] [data-v]:not([data-v=accueil]),body[data-t=solaire] [data-v
 body:not([data-t=accueil])>section{padding-top:calc(26px + env(safe-area-inset-top))}body[data-t=voitures]{background:var(--mist)}
 #nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px env(safe-area-inset-bottom)}
 #nav a{display:grid;justify-items:center;gap:2px;padding:7px 0 8px;font-size:13px;color:var(--mut);text-decoration:none;min-height:58px;border-radius:10px}#nav a[aria-current]{color:var(--sol);font-weight:600}#nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav a:focus-visible{outline:3px solid var(--sol);outline-offset:-3px}}
+.rp.loin{background:none;border:0;padding:0;box-shadow:none}.rp.loin p{margin:0}
 </style>
 <nav id="nav" aria-label="Rubriques">
 <a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M6 9.500V20h12V9.500"/></svg>Accueil</a>
@@ -133,7 +134,7 @@ body:not([data-t=accueil])>section{padding-top:calc(26px + env(safe-area-inset-t
 <a href="#voitures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v-5l2.500-5.500h11L20 12v5zM4 12h16M6 17v2M18 17v2M7.500 14.500h1M15.500 14.500h1"/></svg>Voitures</a>
 <a href="#documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>Ajouter</a>
 <a href="#details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Détail</a></nav>
-<script src="autonome.js?v=9"></script><script src="moteur.js?v=9"></script><script src="voitures.js?v=9"></script>
+<script src="autonome.js?v=10"></script><script src="moteur.js?v=10"></script><script src="voitures.js?v=10"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('form input,form select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c}})})</script>
 <script>{
 const M = Moteur, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -299,12 +300,14 @@ function rappels() {
   const H = (S.hc || HC_DEF), sec = $('rap'); sec.hidden = true; if (!H) return;
   const auj = isoJ(new Date()), lim = M.addDays(auj, -30), DE = M.versions(H).map(v => v.debut), E = [...DE]; for (let y = +H.debut.slice(0, 4); y <= +auj.slice(0, 4) + 1; y++) for (const s of M.regime(H, `${y}-06-15`).saisons) { const x = `${y}-${s.du}`; if (x > H.debut && M.segW(M.saison(H, x)).join() !== M.segW(M.saison(H, M.addDays(x, -1))).join()) E.push(x); }
   const fait = x => { const r = S.rap[x] || {}; return r.v && r.b && r.m; }, ev = [...new Set(E)].sort().find(x => x >= lim && !fait(x)); if (!ev) return;
-  const s = M.saison(H, ev); if (!s) return; const W = M.segW(s).slice().sort((a, b) => (b[1] - b[0] + 1440) % 1440 - (a[1] - a[0] + 1440) % 1440), n = Math.round((Date.parse(ev) - Date.parse(auj)) / 864e5), r = S.rap[ev] || {}, [nuit, jourP] = W;
+  const s = M.saison(H, ev); if (!s) return; const W = M.segW(s).slice().sort((a, b) => (b[1] - b[0] + 1440) % 1440 - (a[1] - a[0] + 1440) % 1440), n = Math.round((Date.parse(ev) - Date.parse(auj)) / 864e5), r = S.rap[ev] || {}, [nuit, jourP] = W; if (n > 30) return;
+  const loin = n > 7; $('rT').hidden = $('rL').hidden = loin; $('rpB').classList.toggle('loin', loin);
   const txt = W.map(w => `${hm(w[0])} à ${hm(w[1])}`).join(' ou '), L = [['v', `Voitures : départ à ${hm(nuit[0])}`], ['b', `Batterie : charge de nuit entre ${hm(nuit[0])} et ${hm(nuit[1])}`], ['m', `Lave-linge et autres minuteries : ${txt}`]];
   $('rpB').classList.toggle('vif', n <= 7);
   $('rT').textContent = n > 1 ? `À reprogrammer dans ${n} jours` : n === 1 ? 'À reprogrammer pour demain' : n === 0 ? 'À reprogrammer aujourd’hui' : 'Pensez à reprogrammer';
   $('rS').textContent = `${DE.includes(ev) ? 'Nouvelles heures creuses' : s.du > s.au ? 'Passage aux horaires d’hiver' : 'Passage aux horaires d’été'} le ${jour(ev)}.${ev === H.debut && !H.confirme ? ' Date à confirmer par e-mail.' : ''}`;
   $('rL').innerHTML = L.map(([k, t]) => `<label><input type="checkbox" data-r="${k}"${r[k] ? ' checked' : ''}><span>${esc(t)}</span></label>`).join(''); $('rL').dataset.e = ev; sec.hidden = false;
+  if (loin) $('rS').textContent = `${DE.includes(ev) ? 'Nouvelles heures creuses' : s.du > s.au ? 'Horaires d’hiver' : 'Horaires d’été'} le ${+ev.slice(8) === 1 ? '1er' : +ev.slice(8)} ${MOISL[+ev.slice(5, 7) - 1]}`;
 }
 $('rL').addEventListener('change', async e => { const ev = $('rL').dataset.e, neu = { ...(S.rap[ev] || {}), [e.target.dataset.r]: e.target.checked }; $('rE').textContent = ''; try { await save('rappels/' + ev, neu); S.rap[ev] = neu; rappels(); } catch { e.target.checked = !e.target.checked; $('rE').textContent = 'Non enregistré, réessayez.'; } });
 /* ---------- Heures creuses ---------- */
