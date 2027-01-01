@@ -51,3 +51,8 @@ function fusion(b, m, t) { // base, le mien, l'autre : mes changements s'ajouten
   const o = x => x && typeof x === 'object' && !Array.isArray(x), s = JSON.stringify; if (s(m) === s(b)) return t; if (s(t) === s(b) || s(m) === s(t)) return m;
   if (o(m) && o(t)) { const B = o(b) ? b : {}, r = {}; for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) { const v = fusion(B[k], m[k], t[k]); if (v !== undefined) r[k] = v; } return r; }
   if (Array.isArray(m) && Array.isArray(t) && [...m, ...t].every(x => x?.id)) { const i = L => Object.fromEntries((L || []).map(x => [x.id, x])), r = fusion(i(b), i(m), i(t)); return Object.values(r); } return m; }
+/* ---------- Adresse d'un magasin Leclerc Drive ---------- */
+function magLeclerc(s) { // adresse de la boutique sous toutes ses formes, ou numéro à 6 chiffres
+  let t = String(s).trim(); for (let i = 0; i < 2; i++) try { t = decodeURIComponent(t); } catch { break; } if (!/^\d{6}$/.test(t) && !/leclerc(?:drive|chezmoi)\.fr/i.test(t)) return '';
+  const m = t.match(/magasins?[-\/](\d{6})(-[a-z0-9-]*[a-z0-9])?/i) || t.match(/\b(?:mag|magasin|pl|idpl|sNoPL|noPointLivraison|noPR)\w*=(\d{6})/i) || t.match(/^(\d{6})$/) || t.match(/(?:^|\D)(\d{6})-\1(?:\D|$)/); if (!m) return '';
+  const h = t.match(/\bfd\d+-courses\.leclercdrive\.fr/i)?.[0].toLowerCase() || 'fd1-courses.leclercdrive.fr'; return `https://${h}/magasin-${m[1]}${m[2] || '-' + m[1]}`; } // sans numéro de serveur, Leclerc redirige vers le bon
