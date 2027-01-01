@@ -1,6 +1,10 @@
-// Garde la page utilisable sans réseau. Le réseau passe d'abord, pour prendre les mises à jour.
-const V = 'solaire-3', F = ['./', 'index.html', 'autonome.js', 'moteur.js', 'voitures.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.mini.min.js', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
-addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(F)).then(() => skipWaiting())); });
+// Garde la page utilisable sans réseau. Le réseau passe d'abord ; s'il traîne plus de 4 s, la copie gardée prend le relais.
+const V = 'solaire-5', F = ['./', 'index.html', 'autonome.js?v=5', 'moteur.js?v=5', 'voitures.js?v=5', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.mini.min.js', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
+addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())); });
 addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => clients.claim())); });
-addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(V).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))); });
+addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('version.txt')) return;
+  const page = e.request.mode === 'navigate', cle = page ? 'index.html' : e.request;
+  const copie = () => caches.match(cle, { ignoreSearch: page });
+  const reseau = fetch(u.href, { cache: 'no-cache' }).then(r => { if (r.ok) { const k = r.clone(); caches.open(V).then(c => c.put(cle, k)); } return r; });
+  e.respondWith(new Promise((ok, ko) => { const m = setTimeout(async () => { const c = await copie(); if (c) ok(c); }, 4000);
+    reseau.then(r => { clearTimeout(m); ok(r); }, async x => { clearTimeout(m); const c = await copie(); c ? ok(c) : ko(x); }); })); });
