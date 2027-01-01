@@ -1,5 +1,6 @@
 // Petit serveur de l'appli : lit les recettes et garde les menus de la famille.
 import { extrait, metas } from './recette.js';
+import { lirePhoto } from './photo.js';
 const rep = (v, s = 200) => new Response(JSON.stringify(v), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const SOCIAL = /(^|\.)(facebook\.com|fb\.watch|fb\.me|instagram\.com|tiktok\.com|pinterest\.[a-z.]+|pin\.it)$/i;
 const empreinte = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('menus:' + s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -29,11 +30,12 @@ async function synchro(env, q) { // chaque document porte un numéro ; on n'écr
 // Freine les essais répétés avec un mauvais code.
 const essais = new Map(), trop = ip => { const e = essais.get(ip); return e && e.n >= 20 && Date.now() - e.t < 600000; }, rate = ip => { const e = essais.get(ip); if (!e || Date.now() - e.t > 600000) { if (essais.size > 5000) essais.clear(); essais.set(ip, { n: 1, t: Date.now() }); } else e.n++; };
 export default { async fetch(req, env) { const u = new URL(req.url); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
-  try { if (req.method !== 'POST' || !/json/.test(req.headers.get('content-type') || '')) return rep({ erreur: 'requete' }, 405); if (+(req.headers.get('content-length') || 0) > 3e6) return rep({ erreur: 'taille' }, 413); const ip = req.headers.get('cf-connecting-ip') || ''; if (trop(ip)) return rep({ erreur: 'attente' }, 429); if (!['/api/etat', '/api/creer', '/api/recette', '/api/synchro', '/api/renouveler', '/api/photo'].includes(u.pathname)) return rep({ erreur: 'inconnu' }, 404); await base(env); const q = await req.json().catch(() => ({}));
+  try { if (req.method !== 'POST' || !/json/.test(req.headers.get('content-type') || '')) return rep({ erreur: 'requete' }, 405); if (+(req.headers.get('content-length') || 0) > 3e6) return rep({ erreur: 'taille' }, 413); const ip = req.headers.get('cf-connecting-ip') || ''; if (trop(ip)) return rep({ erreur: 'attente' }, 429); if (!['/api/etat', '/api/creer', '/api/recette', '/api/synchro', '/api/renouveler', '/api/photo', '/api/lecture'].includes(u.pathname)) return rep({ erreur: 'inconnu' }, 404); await base(env); const q = await req.json().catch(() => ({}));
     if (u.pathname === '/api/etat') return rep({ cree: !!await famille(env) });
     if (u.pathname === '/api/creer') { const c = code(), r = await env.DB.prepare("INSERT OR IGNORE INTO cfg (k, v) VALUES ('code', ?)").bind(await empreinte(c)).run(); return r.meta.changes ? rep({ code: c }) : rep({ erreur: 'deja' }, 409); }
     const f = await famille(env); if (!f || f !== await empreinte(req.headers.get('x-code') || '')) { rate(ip); return rep({ erreur: 'code' }, 401); }
     if (u.pathname === '/api/renouveler') { const c = code(); await env.DB.prepare("UPDATE cfg SET v = ? WHERE k = 'code'").bind(await empreinte(c)).run(); return rep({ code: c }); }
+    if (u.pathname === '/api/lecture') return rep(await lirePhoto(env, q.image));
     if (u.pathname === '/api/photo') return photo(String(q.url || '').slice(0, 2000));
     if (u.pathname === '/api/recette') return rep(await recette(String(q.url || '').slice(0, 2000))); if (u.pathname === '/api/synchro') return rep(await synchro(env, q)); return rep({ erreur: 'inconnu' }, 404);
   } catch (e) { console.error(e); return rep({ erreur: 'serveur' }, 500); } } };
