@@ -1,8 +1,8 @@
 // Garde la page utilisable sans réseau. Le réseau passe d'abord ; s'il traîne plus de 4 s, la copie gardée prend le relais.
-const V = 'solaire-6', F = ['./', 'index.html', 'autonome.js?v=6', 'moteur.js?v=6', 'voitures.js?v=6', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.mini.min.js', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
+const V = 'solaire-7', F = ['./', 'index.html', 'autonome.js?v=7', 'moteur.js?v=7', 'voitures.js?v=7', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.mini.min.js', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
 addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())); });
 addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => clients.claim())); });
-addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || /(version|partage)\.txt$/.test(u.pathname)) return;
+addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || /version\.txt$|\/light\//.test(u.pathname)) return;
   const page = e.request.mode === 'navigate', cle = page ? 'index.html' : e.request;
   const copie = () => caches.match(cle, { ignoreSearch: page });
   const reseau = fetch(u.href, { cache: 'no-cache' }).then(r => { if (r.ok) { const k = r.clone(); caches.open(V).then(c => c.put(cle, k)); } return r; });

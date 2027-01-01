@@ -1,0 +1,51 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Rentabilite solaire//FR
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Heures creuses
+BEGIN:VEVENT
+UID:hc-2027-light@rentabilite-solaire
+DTSTAMP:20270101T160000Z
+DTSTART:20270119T181200
+DURATION:PT15M
+SUMMARY:Reprogrammer : nouvelles heures creuses demain
+DESCRIPTION:À partir du 20 janvier (date à confirmer par e-mail) : 1h34
+  à 7h04 et 14h04 à 16h34. Voiture : départ 1h34. Lave-linge et autres
+  minuteries : mêmes plages.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reprogrammer : nouvelles heures creuses demain
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hc-ete-light@rentabilite-solaire
+DTSTAMP:20270101T160000Z
+DTSTART:20270331T181200
+DURATION:PT15M
+SUMMARY:Reprogrammer : heures creuses d’été demain
+DESCRIPTION:Du 1er avril au 31 octobre : 0h04 à 5h04 et 15h04 à 18h04. 
+ Voiture : départ 0h04. Lave-linge et autres minuteries : mêmes plages.
+RRULE:FREQ=YEARLY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reprogrammer : heures creuses d’été demain
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hc-hiver-light@rentabilite-solaire
+DTSTAMP:20270101T160000Z
+DTSTART:20271031T181200
+DURATION:PT15M
+SUMMARY:Reprogrammer : heures creuses d’hiver demain
+DESCRIPTION:Du 1er novembre au 31 mars : 1h34 à 7h04 et 14h04 à 16h34. 
+ Voiture : départ 1h34. Lave-linge et autres minuteries : mêmes plages.
+RRULE:FREQ=YEARLY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reprogrammer : heures creuses d’hiver demain
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

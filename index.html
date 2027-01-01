@@ -130,7 +130,7 @@ body:not([data-t=accueil])>section{padding-top:calc(26px + env(safe-area-inset-t
 <a href="#voitures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v-5l2.500-5.500h11L20 12v5zM4 12h16M6 17v2M18 17v2M7.500 14.500h1M15.500 14.500h1"/></svg>Voitures</a>
 <a href="#documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>Ajouter</a>
 <a href="#details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Détail</a></nav>
-<script src="autonome.js?v=6"></script><script src="moteur.js?v=6"></script><script src="voitures.js?v=6"></script>
+<script src="autonome.js?v=7"></script><script src="moteur.js?v=7"></script><script src="voitures.js?v=7"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('form input,form select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c}})})</script>
 <script>{
 const M = Moteur, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -160,7 +160,7 @@ function draw() {
   Q.push(V ? ['car', four(V.bas, V.haut), `de recharge des voitures en ${V.an}`, 'var(--p308)'] : ['car', '–', 'export de la borne à déposer', 'var(--p308)']);
   Q.push(['doc', pct != null ? nf(pct * 100, 1) + '\u00a0%' : '–', pct != null ? 'de l’investissement remboursé' : 'investissement à renseigner']);
   $('figs').innerHTML = Q.map(([i, a, b, c]) => `<div>${ic(i, c)}<div><div class="big">${esc(a)}</div><span>${esc(b)}</span></div></div>`).join('');
-  course(sur, cout); dernier = () => course(sur, cout); chart(); table(cout); invoices(); missing(cout); frais(); creuses(); rappels(); direct();
+  course(sur, cout); dernier = () => course(sur, cout); chart(); table(cout); invoices(); missing(cout); frais(); creuses(); rappels(); direct(); window.AUTONOME?.total?.(sur.length ? [Math.round(G), R.first.slice(0, 7), sur[sur.length - 1].key, (S.hc || HC_DEF).debut].join(';') : null);
 }
 const estBat = i => /batterie/i.test(i.quoi);
 function projection(sur, cout) {
