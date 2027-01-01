@@ -23,10 +23,13 @@ async function synchro(env, q) { // chaque document porte un numéro ; on n'écr
   if (D.length) { const R = await env.DB.batch(D.map(d => env.DB.prepare('INSERT INTO docs (p, v, n) SELECT ?1, ?2, (SELECT COALESCE(MAX(n), 0) + 1 FROM docs) WHERE ?3 = COALESCE((SELECT n FROM docs WHERE p = ?1), 0) ON CONFLICT (p) DO UPDATE SET v = excluded.v, n = excluded.n').bind(d.p, d.v, d.b))); R.forEach((r, i) => { if (r.meta.changes) faits.push(D[i].p); }); }
   const { results } = await env.DB.prepare('SELECT p, v, n FROM docs WHERE n > ? ORDER BY n').bind(+q.depuis || 0).all(); return { faits, docs: results.map(r => ({ p: r.p, v: r.v == null ? null : JSON.parse(r.v), n: r.n })) }; }
 
+// Freine les essais répétés avec un mauvais code.
+const essais = new Map(), trop = ip => { const e = essais.get(ip); return e && e.n >= 20 && Date.now() - e.t < 600000; }, rate = ip => { const e = essais.get(ip); if (!e || Date.now() - e.t > 600000) { if (essais.size > 5000) essais.clear(); essais.set(ip, { n: 1, t: Date.now() }); } else e.n++; };
 export default { async fetch(req, env) { const u = new URL(req.url); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
-  try { if (req.method !== 'POST' || !/json/.test(req.headers.get('content-type') || '')) return rep({ erreur: 'requete' }, 405); if (+(req.headers.get('content-length') || 0) > 3e6) return rep({ erreur: 'taille' }, 413); await base(env); const q = await req.json().catch(() => ({}));
+  try { if (req.method !== 'POST' || !/json/.test(req.headers.get('content-type') || '')) return rep({ erreur: 'requete' }, 405); if (+(req.headers.get('content-length') || 0) > 3e6) return rep({ erreur: 'taille' }, 413); const ip = req.headers.get('cf-connecting-ip') || ''; if (trop(ip)) return rep({ erreur: 'attente' }, 429); if (!['/api/etat', '/api/creer', '/api/recette', '/api/synchro', '/api/renouveler'].includes(u.pathname)) return rep({ erreur: 'inconnu' }, 404); await base(env); const q = await req.json().catch(() => ({}));
     if (u.pathname === '/api/etat') return rep({ cree: !!await famille(env) });
     if (u.pathname === '/api/creer') { const c = code(), r = await env.DB.prepare("INSERT OR IGNORE INTO cfg (k, v) VALUES ('code', ?)").bind(await empreinte(c)).run(); return r.meta.changes ? rep({ code: c }) : rep({ erreur: 'deja' }, 409); }
-    const f = await famille(env); if (!f || f !== await empreinte(req.headers.get('x-code') || '')) return rep({ erreur: 'code' }, 401);
+    const f = await famille(env); if (!f || f !== await empreinte(req.headers.get('x-code') || '')) { rate(ip); return rep({ erreur: 'code' }, 401); }
+    if (u.pathname === '/api/renouveler') { const c = code(); await env.DB.prepare("UPDATE cfg SET v = ? WHERE k = 'code'").bind(await empreinte(c)).run(); return rep({ code: c }); }
     if (u.pathname === '/api/recette') return rep(await recette(String(q.url || '').slice(0, 2000))); if (u.pathname === '/api/synchro') return rep(await synchro(env, q)); return rep({ erreur: 'inconnu' }, 404);
   } catch (e) { console.error(e); return rep({ erreur: 'serveur' }, 500); } } };
