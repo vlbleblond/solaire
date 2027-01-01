@@ -130,13 +130,14 @@ body:not([data-t=accueil])>section{padding-top:calc(26px + env(safe-area-inset-t
 <a href="#voitures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v-5l2.500-5.500h11L20 12v5zM4 12h16M6 17v2M18 17v2M7.500 14.500h1M15.500 14.500h1"/></svg>Voitures</a>
 <a href="#documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>Ajouter</a>
 <a href="#details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Détail</a></nav>
-<script src="autonome.js?v=5"></script><script src="moteur.js?v=5"></script><script src="voitures.js?v=5"></script>
+<script src="autonome.js?v=6"></script><script src="moteur.js?v=6"></script><script src="voitures.js?v=6"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('form input,form select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c}})})</script>
 <script>{
 const M = Moteur, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nf = (v, d = 0) => v == null ? '–' : v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const eur = (v, d = 0) => v == null ? '–' : nf(Math.abs(v) < .5 * 10 ** -d ? 0 : v, d) + '\u00a0€', four = (b, h, d = 0) => nf(b, d) === nf(h, d) ? eur(b, d) : `${nf(b, d)} à ${eur(h, d)}`;
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const MOISL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const HC_DEF = { debut: '2027-01-20', confirme: false, saisons: [{ du: '11-01', au: '03-31', w: '94-424,844-994' }, { du: '04-01', au: '10-31', w: '4-304,904-1084' }] }, HC_AVANT = { w: '1404-444', from: '' };
 const mois = k => MOIS[+k.slice(5) - 1] + '\u00a0' + k.slice(0, 4), jour = s => s ? s.split('-').reverse().join('/') : '–', ic = (n, c) => `<svg class="ic" aria-hidden="true"${c ? ` style="color:${c}"` : ''}><use href="#i-${n}"/></svg>`;
 const COLS = ['mesures', 'jours', 'factures', 'invest', 'recharges', 'voitures', 'reglages', 'rappels'], RAW = {};
@@ -155,7 +156,7 @@ function draw() {
   $('gains').hidden = !sur.length; $('gains').innerHTML = [['pan', So, `Panneaux, depuis ${mois((R.first || sur[0]?.key || '').slice(0, 7) || '2025-01')}`], ['bat', B, R.batDebut ? `Batterie, depuis ${mois(R.batDebut.slice(0, 7))}` : 'Batterie']].map(([i, v, t]) => `<div>${ic(i)}<div><b>${eur(v)}</b><span>${esc(t)}</span></div></div>`).join('');
   $('hb').hidden = pct == null; $('hbi').style.width = Math.min(100, (pct || 0) * 100) + '%';
   $('hbT').textContent = pct == null ? '' : seuil ? `Tout est remboursé depuis ${mois(seuil)}.` : `${nf(pct * 100, 1)}\u00a0% remboursé : ${eur(G)} sur ${eur(cout)}.` + (r ? ` À ce rythme, fin vers ${mois(r)}.` : '');
-  const V = voitures(), top = sur.reduce((a, m) => !a || m.gain > a.gain ? m : a, null), fin = sur[sur.length - 1], Q = [['euro', fin ? eur(fin.gain) : '–', fin ? `gagnés en ${mois(fin.key)}, dernier mois compté` : 'gain du dernier mois'], ['courbe', top ? eur(top.gain) : '–', top ? `gagnés en ${mois(top.key)}, votre meilleur mois` : 'meilleur mois']];
+  const V = voitures(), top = sur.reduce((a, m) => !a || m.gain > a.gain ? m : a, null), fin = sur[sur.length - 1], Q = [['euro', fin ? eur(fin.gain) : '–', fin ? `économisés en ${MOISL[+fin.key.slice(5) - 1]} ${fin.key.slice(0, 4)}` : 'gain du dernier mois'], ['courbe', top ? eur(top.gain) : '–', top ? `économisés en ${MOISL[+top.key.slice(5) - 1]} ${top.key.slice(0, 4)}, le meilleur mois` : 'meilleur mois']];
   Q.push(V ? ['car', four(V.bas, V.haut), `de recharge des voitures en ${V.an}`, 'var(--p308)'] : ['car', '–', 'export de la borne à déposer', 'var(--p308)']);
   Q.push(['doc', pct != null ? nf(pct * 100, 1) + '\u00a0%' : '–', pct != null ? 'de l’investissement remboursé' : 'investissement à renseigner']);
   $('figs').innerHTML = Q.map(([i, a, b, c]) => `<div>${ic(i, c)}<div><div class="big">${esc(a)}</div><span>${esc(b)}</span></div></div>`).join('');
@@ -371,7 +372,7 @@ async function take(files) {
   if (busy) return; busy = true;
   if (!db || !['mesures', 'jours', 'factures', 'recharges'].every(k => got[k])) say('Patientez', 'vos données sont encore en cours de chargement, réessayez dans un instant.', 1);
   else for (const f of files.length > 1 ? [...files].sort((a, b) => /^(?!PREF)/i.test(b.name) - /^(?!PREF)/i.test(a.name)) : files) try { say(f.name, await one(f)); } catch (e) { say(f.name, e?.message || 'lecture impossible', 1); }
-  busy = false; draw();
+  busy = false; draw(); window.AUTONOME?.apres?.();
 }
 $('fichiers').addEventListener('change', async e => { const f = [...e.target.files]; await take(f); e.target.value = ''; });
 for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('on', t === 'dragover'); if (t === 'drop') take([...e.dataTransfer.files]); });
