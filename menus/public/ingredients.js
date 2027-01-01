@@ -1,6 +1,6 @@
 // Comprend les ingrédients écrits en français, recalcule les quantités et trouve le rayon.
 const sans = s => String(s).toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), maj = s => s.charAt(0).toUpperCase() + s.slice(1);
-const cle = s => sans(s).replace(/['’]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !/^(de|du|des|d|la|le|les|l|a|au|aux)$/.test(w)).map(w => w.length > 3 ? w.replace(/[sx]$/, '') : w).join(' ');
+const cle = s => sans(s).replace(/['’]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !/^(de|du|des|d|la|le|les|l|a|au|aux)$/.test(w)).map(w => w.length > 3 && !/^(pois|noix|mais|radis|ananas)$/.test(w) ? w.replace(/[sx]$/, '') : w).join(' ');
 // unité : [nom affiché, écritures reconnues (abréviations de Jow comprises), pluriel, ce qui doit suivre]
 const U = [['kg', 'kg|kilos?|kilogrammes?'], ['g', 'g|gr|grammes?'], ['cl', 'cl|centilitres?'], ['ml', 'ml|millilitres?'], ['dl', 'dl|décilitres?'], ['l', 'l|litres?'],
   ['c. à soupe', 'c(?:\\.|uill?(?:[èe]res?)?\\.?|as)?\\s?(?:à|a|-)?\\.?\\s?s(?:oupe)?s?|c\\.?s\\.?|tbsp|cuill?[èe]res? à soupe|càs|cuill?[èe]rées? à soupe'], ['c. à café', 'c(?:\\.|uill?(?:[èe]res?)?\\.?)?\\s?(?:à|a|-)?\\.?\\s?c(?:af[ée])?s?|c\\.?c\\.?|tsp|cuill?[èe]res? à (?:café|thé)|càc|cuill?[èe]rées? à café'],
